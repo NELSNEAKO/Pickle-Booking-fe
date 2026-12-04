@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { hourLabel, peso } from '@/utils/format';
+import { hourLabel } from '@/utils/format';
 
 const props = defineProps({
   courts: { type: Array, required: true },
@@ -33,9 +33,9 @@ function cellClass(court, slot) {
   }
 }
 
-// Prices stay hidden until a slot is tapped; open slots just say "Open".
+// No prices in the grid: "Open" / "Selected". The total shows in the Reserve bar.
 function cellText(court, slot) {
-  if (slot.status === 'available') return isSelected(court, slot.hour) ? peso(slot.priceCentavos) : 'Open';
+  if (slot.status === 'available') return isSelected(court, slot.hour) ? 'Selected' : 'Open';
   if (slot.status === 'booked') return 'Booked';
   if (slot.status === 'blocked') return 'Closed';
   return '—';
