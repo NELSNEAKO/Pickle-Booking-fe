@@ -7,7 +7,7 @@ const infoStore = useInfoStore();
 <template>
   <article class="mx-auto max-w-2xl space-y-5 text-sm leading-relaxed text-stone-700">
     <header>
-      <h1 class="text-2xl font-bold tracking-tight text-stone-900">Privacy Policy</h1>
+      <h1 class="page-title">Privacy Policy</h1>
       <p class="text-stone-500">{{ infoStore.info.facilityName }} · Court booking website</p>
     </header>
 

@@ -82,7 +82,7 @@ onMounted(load);
 
     <p v-if="error" class="error-box">{{ error }}</p>
 
-    <div v-if="loading && !bookings.length" class="h-24 animate-pulse rounded-2xl bg-stone-200"></div>
+    <div v-if="loading && !bookings.length" class="h-24 animate-pulse rounded-[14px] bg-stone-200"></div>
     <div v-else-if="!bookings.length" class="card flex flex-col items-center gap-2 py-10 text-center text-stone-500">
       <AppIcon name="check-circle" :size="28" class="text-brand-600" />
       <p class="font-semibold text-stone-700">All caught up</p>
@@ -102,7 +102,7 @@ onMounted(load);
       >
         <input type="checkbox" class="size-5 accent-brand-700" :checked="selected.has(b.id)" @change="toggle(b.id)" />
         <button v-if="b.proofUrl" class="shrink-0" title="View payment proof" @click="open = b">
-          <img :src="b.proofUrl" alt="Payment proof" class="h-16 w-16 rounded-lg object-cover ring-1 ring-stone-200" />
+          <img :src="b.proofUrl" alt="Payment proof" class="h-16 w-16 rounded-lg object-cover ring-1 ring-line" />
         </button>
         <button class="min-w-0 flex-1 text-left" @click="open = b">
           <p class="font-semibold">{{ longDate(b.startAt) }} · {{ bookingTimeRange(b) }} · {{ b.court.name }}</p>

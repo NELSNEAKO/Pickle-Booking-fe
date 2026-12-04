@@ -173,62 +173,68 @@ onBeforeUnmount(() => clearInterval(timer));
 <template>
   <div class="mx-auto max-w-md space-y-4">
     <!-- What's being booked (always visible) -->
-    <div v-if="selection" class="card flex items-center justify-between gap-3">
-      <div>
-        <p class="font-semibold">{{ selection.courtName }} · {{ longDate(selection.date) }}</p>
-        <p v-if="selection.startHour !== undefined" class="text-sm text-stone-600">
-          {{ hourRangeLabel(selection.startHour, selection.hours) }} · {{ selection.hours }} hr{{ selection.hours > 1 ? 's' : '' }}
+    <div v-if="selection" class="flex items-center justify-between gap-3 rounded-[14px] bg-ink px-4 py-3 text-white">
+      <div class="min-w-0">
+        <p class="display truncate text-lg">{{ selection.courtName }} · {{ longDate(selection.date) }}</p>
+        <p class="text-xs text-white/70">
+          <template v-if="selection.startHour !== undefined">{{ hourRangeLabel(selection.startHour, selection.hours) }} · </template>
+          {{ selection.hours }} hr{{ selection.hours > 1 ? 's' : '' }}
         </p>
-        <p v-else class="text-sm text-stone-600">{{ selection.hours }} hr{{ selection.hours > 1 ? 's' : '' }}</p>
       </div>
-      <p class="text-lg font-bold">{{ peso(selection.totalCentavos) }}</p>
+      <p class="display shrink-0 text-2xl text-ball">{{ peso(selection.totalCentavos) }}</p>
     </div>
 
-    <ol v-if="stepIndex >= 0" class="flex items-center gap-2 text-xs font-semibold" aria-label="Checkout steps">
+    <!-- Sign in · Summary · Pay, joined by court lines -->
+    <ol v-if="stepIndex >= 0" class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide" aria-label="Checkout steps">
       <li v-for="(label, i) in STEPS" :key="label" class="flex flex-1 items-center gap-2" :aria-current="i === stepIndex ? 'step' : undefined">
         <span
-          class="flex size-6 shrink-0 items-center justify-center rounded-full"
-          :class="i < stepIndex ? 'bg-brand-700 text-white' : i === stepIndex ? 'bg-brand-100 text-brand-800 ring-2 ring-brand-700' : 'bg-stone-200 text-stone-500'"
+          class="flex size-6 shrink-0 items-center justify-center rounded-full text-xs"
+          :class="i < stepIndex ? 'bg-brand-700 text-white' : i === stepIndex ? 'bg-ball text-ink ring-2 ring-ink' : 'bg-white text-stone-500 ring-1 ring-line'"
         >
           <AppIcon v-if="i < stepIndex" name="check" :size="13" />
           <template v-else>{{ i + 1 }}</template>
         </span>
-        <span :class="i === stepIndex ? 'text-stone-900' : 'text-stone-500'">{{ label }}</span>
-        <span v-if="i < STEPS.length - 1" class="h-px flex-1 bg-stone-300" aria-hidden="true"></span>
+        <span :class="i === stepIndex ? 'text-ink' : 'text-stone-500'">{{ label }}</span>
+        <span
+          v-if="i < STEPS.length - 1"
+          class="flex-1 border-t-2"
+          :class="i < stepIndex ? 'border-brand-700' : 'border-dashed border-line'"
+          aria-hidden="true"
+        ></span>
       </li>
     </ol>
 
-    <div v-if="step === 'loading'" class="h-48 animate-pulse rounded-2xl bg-stone-200"></div>
+    <div v-if="step === 'loading'" class="h-48 animate-pulse rounded-[14px] bg-white"></div>
 
     <div v-else-if="step === 'empty'" class="card space-y-3 text-center">
-      <p class="font-semibold">Nothing to check out</p>
+      <p class="section-title">Nothing to check out</p>
       <p class="text-sm text-stone-600">{{ error || 'Pick a court and time first.' }}</p>
       <RouterLink to="/" class="btn-primary">Book a court</RouterLink>
     </div>
 
     <!-- A–C. Sign in or create account -->
     <div v-else-if="step === 'auth'" class="card space-y-4">
-      <h2 class="text-lg font-bold">Sign in to book</h2>
+      <h2 class="section-title">Sign in to book</h2>
       <PinAuthFlow @done="afterSignIn" />
     </div>
 
     <!-- D. Summary -->
     <div v-else-if="step === 'summary'" class="card space-y-4">
       <div>
-        <h2 class="text-lg font-bold">Booking summary</h2>
-        <p class="text-sm text-stone-600">Hi {{ auth.user?.firstName || auth.user?.name }}! Please check the details.</p>
+        <h2 class="section-title">Booking summary</h2>
+        <p class="mt-1 text-sm text-stone-600">Hi {{ auth.user?.firstName || auth.user?.name }}, check the details below.</p>
       </div>
-      <dl class="space-y-2 text-sm">
-        <div class="flex justify-between"><dt class="text-stone-500">Court</dt><dd class="font-semibold">{{ selection.courtName }}</dd></div>
-        <div class="flex justify-between"><dt class="text-stone-500">Date</dt><dd class="font-semibold">{{ longDate(selection.date) }}</dd></div>
-        <div class="flex justify-between">
-          <dt class="text-stone-500">Time</dt><dd class="font-semibold">{{ hourRangeLabel(selection.startHour, selection.hours) }}</dd>
+      <dl class="divide-y divide-line text-sm">
+        <div class="flex justify-between py-2"><dt class="text-stone-600">Court</dt><dd class="font-semibold">{{ selection.courtName }}</dd></div>
+        <div class="flex justify-between py-2"><dt class="text-stone-600">Date</dt><dd class="font-semibold">{{ longDate(selection.date) }}</dd></div>
+        <div class="flex justify-between py-2">
+          <dt class="text-stone-600">Time</dt><dd class="font-semibold">{{ hourRangeLabel(selection.startHour, selection.hours) }}</dd>
         </div>
-        <div class="flex justify-between border-t border-stone-200 pt-2">
-          <dt class="text-stone-500">Total</dt><dd class="text-base font-bold">{{ peso(selection.totalCentavos) }}</dd>
+        <div class="flex items-baseline justify-between py-2">
+          <dt class="text-stone-600">Total</dt><dd class="display text-2xl">{{ peso(selection.totalCentavos) }}</dd>
         </div>
       </dl>
-      <div class="rounded-xl bg-stone-100 p-3 text-sm">
+      <div class="rounded-[10px] bg-chalk p-3 text-sm">
         <template v-if="!editingEmail">
           Receipt goes to <span class="font-semibold">{{ auth.user?.email }}</span>
           <button class="ml-1 font-semibold text-brand-700 underline" @click="editingEmail = true">Change</button>
@@ -242,7 +248,7 @@ onBeforeUnmount(() => clearInterval(timer));
         </form>
       </div>
       <p class="text-sm text-stone-600">
-        Next, you'll pay by QR (any amount; the rest is paid at the venue) and upload a screenshot. Your slot is held while you pay.
+        Next, pay by QR (any amount; the rest at the venue) and upload a screenshot. Your slot is held while you pay.
       </p>
       <p v-if="error" class="error-box">{{ error }}</p>
       <button class="btn-primary w-full" :disabled="busy || editingEmail" @click="continueToPayment">
@@ -254,17 +260,20 @@ onBeforeUnmount(() => clearInterval(timer));
 
     <!-- E. Payment -->
     <template v-else-if="step === 'payment'">
+      <!-- Hold timer: scoreboard digits; turns red under 3 minutes -->
       <div
-        class="space-y-1 rounded-2xl px-4 py-3 text-sm ring-1 transition-colors"
-        :class="timeLow ? 'bg-red-50 text-red-800 ring-red-300' : 'bg-amber-50 text-amber-900 ring-amber-200'"
+        class="space-y-1 rounded-[14px] px-4 py-3 transition-colors"
+        :class="timeLow ? 'bg-red-700 text-white' : 'bg-ink text-white'"
         role="timer"
       >
         <div class="flex items-center justify-between gap-3">
-          <span class="flex items-center gap-1.5">
-            <AppIcon name="clock" />
-            Slot held for you · <span class="font-mono">{{ booking.referenceNo }}</span>
-          </span>
-          <span class="font-mono text-base font-bold">{{ countdown }}</span>
+          <div class="min-w-0">
+            <p class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-white/75">
+              <AppIcon name="clock" :size="14" /> Slot held for you
+            </p>
+            <p class="font-mono text-sm">{{ booking.referenceNo }}</p>
+          </div>
+          <span class="display text-[2.1rem]" :class="timeLow ? 'text-white' : 'text-ball'">{{ countdown }}</span>
         </div>
         <p v-if="timeLow" class="text-xs font-semibold" aria-live="assertive">
           Less than 3 minutes left. Send your proof now so you don't lose this slot.
@@ -273,23 +282,24 @@ onBeforeUnmount(() => clearInterval(timer));
 
       <div class="card space-y-4">
         <div>
-          <h2 class="text-lg font-bold">1. Pay with QR</h2>
-          <p class="text-sm text-stone-600">Choose one, then scan it or save it and open it in your e-wallet app.</p>
+          <h2 class="section-title">1 · Scan and pay</h2>
+          <p class="mt-1 text-sm text-stone-600">Choose one, then scan it, or save it and open it in your e-wallet app.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="m in methods"
             :key="m.id"
             type="button"
-            class="rounded-xl px-4 py-2 text-sm font-semibold ring-1"
-            :class="chosenLabel === m.label ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white ring-stone-300'"
+            class="rounded-[8px] px-4 py-2 text-sm font-semibold ring-1"
+            :class="chosenLabel === m.label ? 'bg-ink text-white ring-ink' : 'bg-white text-ink ring-line hover:ring-ink-soft'"
+            :aria-pressed="chosenLabel === m.label"
             @click="chosenLabel = m.label"
           >
             {{ m.label }}
           </button>
         </div>
         <div v-if="chosen" class="space-y-3 text-center">
-          <img :src="chosen.qrUrl" :alt="`${chosen.label} QR code`" class="mx-auto max-h-72 rounded-xl ring-1 ring-stone-200" />
+          <img :src="chosen.qrUrl" :alt="`${chosen.label} QR code`" class="mx-auto max-h-72 rounded-[10px] border-2 border-ink p-1" />
           <div v-if="chosen.accountName || chosen.accountNumber" class="text-sm">
             <p v-if="chosen.accountName" class="font-semibold">{{ chosen.accountName }}</p>
             <p v-if="chosen.accountNumber" class="font-mono">
@@ -302,7 +312,7 @@ onBeforeUnmount(() => clearInterval(timer));
       </div>
 
       <form class="card space-y-4" @submit.prevent="submitPayment">
-        <h2 class="text-lg font-bold">2. Send your proof</h2>
+        <h2 class="section-title">2 · Send your proof</h2>
         <div>
           <label for="amount" class="label">Amount you paid</label>
           <div class="relative">
@@ -311,7 +321,7 @@ onBeforeUnmount(() => clearInterval(timer));
           </div>
           <p class="mt-1 text-xs text-stone-600">
             Total {{ peso(booking.totalCentavos) }} ·
-            <span class="font-semibold">{{ balanceCentavos > 0 ? `${peso(balanceCentavos)} to pay at the venue` : 'Fully paid' }}</span>
+            <span class="font-semibold text-ink">{{ balanceCentavos > 0 ? `${peso(balanceCentavos)} to pay at the venue` : 'Fully paid' }}</span>
           </p>
         </div>
         <ProofUpload v-model="proof" />
@@ -326,7 +336,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
     <!-- Hold expired -->
     <div v-else-if="step === 'expired'" class="card space-y-3 text-center">
-      <p class="text-lg font-bold">Time ran out</p>
+      <p class="section-title">Time ran out</p>
       <p class="text-sm text-stone-600">
         The slot was released because the payment wasn't sent in time. If it's still free, you can book it again.
       </p>

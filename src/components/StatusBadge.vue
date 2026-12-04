@@ -10,8 +10,8 @@ const styles = {
   CONFIRMED: 'bg-brand-100 text-brand-800 ring-brand-200',
   COMPLETED: 'bg-sky-100 text-sky-800 ring-sky-200',
   REJECTED: 'bg-red-100 text-red-700 ring-red-200',
-  CANCELLED: 'bg-stone-200 text-stone-700 ring-stone-300',
-  EXPIRED: 'bg-stone-200 text-stone-700 ring-stone-300',
+  CANCELLED: 'bg-stone-200 text-stone-700 ring-line',
+  EXPIRED: 'bg-stone-200 text-stone-700 ring-line',
   NO_SHOW: 'bg-red-100 text-red-700 ring-red-200',
 };
 const cls = computed(() => styles[props.status] || styles.CANCELLED);

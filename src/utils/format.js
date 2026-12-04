@@ -54,6 +54,8 @@ const dateTimeFmt = new Intl.DateTimeFormat('en-PH', {
 });
 
 export const weekdayShort = (dateStr) => dayFmt.format(dateFromStr(dateStr));
+const monthFmt = new Intl.DateTimeFormat('en-PH', { timeZone: TZ, month: 'short' });
+export const monthShort = (dateStr) => monthFmt.format(dateFromStr(dateStr));
 export const monthDay = (dateStr) => monthDayFmt.format(dateFromStr(dateStr));
 export const longDate = (value) => longDateFmt.format(typeof value === 'string' && value.length === 10 ? dateFromStr(value) : new Date(value));
 export const timeOnly = (value) => timeFmt.format(new Date(value)).replace(':00', '');

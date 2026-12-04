@@ -19,18 +19,18 @@ function isSelected(court, hour) {
   return s && s.courtId === court.id && hour >= s.startHour && hour < s.startHour + s.hours;
 }
 
+// Selected = ball yellow with an ink outline (the player's pick). Open stays quiet; Booked is ink.
 function cellClass(court, slot) {
-  if (isSelected(court, slot.hour)) return 'bg-brand-700 text-white ring-2 ring-brand-800 font-semibold';
+  if (isSelected(court, slot.hour)) return 'bg-ball text-ink ring-2 ring-ink font-semibold';
   switch (slot.status) {
-    // Open cells stay quiet so Booked and Selected stand out; they light up on hover/tap.
     case 'available':
-      return 'bg-white text-stone-500 ring-1 ring-stone-200 hover:bg-brand-50 hover:text-brand-800 hover:ring-brand-300 active:bg-brand-100';
+      return 'bg-white text-stone-500 ring-1 ring-line hover:text-ink hover:ring-ink-soft active:bg-ball/40';
     case 'booked':
-      return 'bg-stone-300 text-stone-700 font-medium cursor-not-allowed';
+      return 'bg-ink-soft text-white/80 font-medium cursor-not-allowed';
     case 'blocked':
-      return 'bg-stone-100 text-stone-600 cursor-not-allowed [background-image:repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,.05)_6px,rgba(0,0,0,.05)_12px)]';
+      return 'bg-chalk text-stone-600 cursor-not-allowed ring-1 ring-line [background-image:repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(20,33,28,.06)_6px,rgba(20,33,28,.06)_12px)]';
     default:
-      return 'bg-stone-50 text-stone-300 cursor-not-allowed';
+      return 'bg-transparent text-stone-300 cursor-not-allowed';
   }
 }
 
@@ -44,26 +44,26 @@ function cellText(court, slot) {
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-2xl border border-stone-200 bg-stone-50">
+  <div class="overflow-x-auto rounded-[14px] border border-line bg-white">
     <table class="w-full border-separate border-spacing-1 text-center text-sm">
       <thead>
         <tr>
-          <th class="sticky left-0 z-10 w-12 bg-stone-50 pl-1 text-left text-xs font-medium text-stone-500">Time</th>
-          <th v-for="court in courts" :key="court.id" class="min-w-[3.75rem] px-0.5 pb-1 text-xs font-semibold text-stone-700">
-            {{ court.name }}
-            <span class="block text-[10px] font-normal uppercase tracking-wide text-stone-400">{{ court.type.toLowerCase() }}</span>
+          <th class="sticky left-0 z-10 w-12 bg-white pl-1 text-left text-[11px] font-semibold uppercase tracking-wide text-stone-500">Time</th>
+          <th v-for="court in courts" :key="court.id" class="min-w-[3.75rem] px-0.5 pt-1 pb-1.5">
+            <span class="display block text-[15px] text-ink">{{ court.name }}</span>
+            <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-500">{{ court.type.toLowerCase() }}</span>
           </th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="hour in hours" :key="hour">
-          <th class="sticky left-0 z-10 bg-stone-50 pl-1 text-left text-[11px] font-medium whitespace-nowrap text-stone-600">
+          <th class="sticky left-0 z-10 bg-white pl-1 text-left font-display text-[15px] font-semibold whitespace-nowrap text-stone-600">
             {{ hourLabel(hour) }}
           </th>
           <td v-for="court in courts" :key="court.id" class="p-0">
             <button
               type="button"
-              class="h-11 w-full rounded-xl text-xs transition"
+              class="h-11 w-full rounded-[7px] text-xs transition"
               :class="cellClass(court, slotOf(court, hour))"
               :disabled="slotOf(court, hour).status !== 'available'"
               :aria-pressed="isSelected(court, hour)"

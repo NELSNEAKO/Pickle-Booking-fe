@@ -33,13 +33,13 @@ async function onPick(e) {
     <p class="label">{{ label }}</p>
     <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onPick" />
     <div v-if="model" class="flex items-center gap-3">
-      <img :src="model" alt="Selected screenshot" class="h-24 w-24 rounded-xl object-cover ring-1 ring-stone-200" />
+      <img :src="model" alt="Selected screenshot" class="h-24 w-24 rounded-[10px] object-cover ring-1 ring-line" />
       <button type="button" class="btn-secondary btn-sm" @click="fileInput?.click()">Change image</button>
     </div>
     <button
       v-else
       type="button"
-      class="flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-stone-300 bg-white px-4 py-6 text-sm text-stone-600 hover:border-brand-500"
+      class="flex w-full flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-line bg-white px-4 py-6 text-sm text-stone-600 hover:border-brand-500"
       :disabled="busy"
       @click="fileInput?.click()"
     >

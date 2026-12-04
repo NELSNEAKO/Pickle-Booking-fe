@@ -35,12 +35,12 @@ onMounted(async () => {
     <h1 class="page-title">My bookings</h1>
     <p v-if="error" class="error-box">{{ error }}</p>
     <div v-if="loading" class="space-y-2">
-      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-stone-200"></div>
+      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-[14px] bg-white"></div>
     </div>
 
     <template v-else>
       <section class="space-y-2">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-stone-500">Upcoming</h2>
+        <h2 class="section-title">Upcoming</h2>
         <div v-if="!upcoming.length" class="card text-center text-sm text-stone-600">
           No upcoming bookings. <RouterLink to="/" class="font-semibold text-brand-700 underline">{{ site.headline }}</RouterLink>
         </div>
@@ -65,12 +65,12 @@ onMounted(async () => {
       <ContactOwner v-if="upcoming.length" />
 
       <section v-if="past.length" class="space-y-2">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-stone-500">Past</h2>
+        <h2 class="section-title text-stone-600">Past</h2>
         <RouterLink
           v-for="b in past"
           :key="b.id"
           :to="{ name: 'booking', params: { ref: b.referenceNo } }"
-          class="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white/60 px-4 py-3 text-sm"
+          class="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-white/60 px-4 py-3 text-sm"
         >
           <div class="min-w-0">
             <p class="font-medium">{{ longDate(b.startAt) }} · {{ bookingTimeRange(b) }}</p>

@@ -120,58 +120,62 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-4 pb-28">
+  <div class="space-y-5 pb-28">
     <section>
-      <h1 class="text-2xl font-bold tracking-tight">{{ site.headline }}</h1>
-      <p class="text-sm text-stone-600">{{ site.tagline }}</p>
+      <h1 class="page-title">{{ site.headline }}</h1>
+      <p class="mt-1.5 text-sm text-stone-600">{{ site.tagline }}</p>
     </section>
 
     <DateStrip v-model="date" :days="infoStore.info.bookingWindowDays" />
 
-    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <p class="font-semibold">{{ longDate(date) }}</p>
-      <div class="flex items-center gap-3 text-xs text-stone-500">
-        <span class="flex items-center gap-1"><span class="size-3 rounded bg-white ring-1 ring-stone-300"></span>Open</span>
-        <span class="flex items-center gap-1"><span class="size-3 rounded bg-brand-700"></span>Selected</span>
-        <span class="flex items-center gap-1"><span class="size-3 rounded bg-stone-300"></span>Booked</span>
+    <div class="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+      <h2 class="section-title">{{ longDate(date) }}</h2>
+      <div class="flex items-center gap-3 text-xs font-medium text-stone-600">
+        <span class="flex items-center gap-1.5"><span class="size-3 rounded-[3px] bg-white ring-1 ring-line"></span>Open</span>
+        <span class="flex items-center gap-1.5"><span class="size-3 rounded-[3px] bg-ball ring-1 ring-ink"></span>Selected</span>
+        <span class="flex items-center gap-1.5"><span class="size-3 rounded-[3px] bg-ink-soft"></span>Booked</span>
       </div>
     </div>
 
-    <p v-if="notice" class="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">{{ notice }}</p>
+    <p v-if="notice" class="rounded-[10px] bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">{{ notice }}</p>
     <p v-if="loadError" class="error-box">
       {{ loadError }} <button class="ml-1 font-semibold underline" @click="load()">Try again</button>
     </p>
 
-    <div v-if="loading && !grid" class="space-y-2">
-      <div v-for="i in 8" :key="i" class="h-11 animate-pulse rounded-xl bg-stone-200"></div>
+    <div v-if="loading && !grid" class="space-y-1.5 rounded-[14px] border border-line bg-white p-2">
+      <div v-for="i in 8" :key="i" class="h-11 animate-pulse rounded-[7px] bg-chalk"></div>
     </div>
     <template v-else-if="grid">
-      <div v-if="grid.isClosed" class="card text-center text-stone-600">Closed on this day.</div>
-      <div v-else-if="!grid.courts.length" class="card text-center text-stone-600">No courts available yet.</div>
+      <div v-if="grid.isClosed" class="card text-center text-stone-600">Closed on this day. Try another date.</div>
+      <div v-else-if="!grid.courts.length" class="card text-center text-stone-600">No courts are open for booking yet.</div>
       <SlotGrid v-else :courts="grid.courts" :selection="selection" :class="{ 'opacity-60': loading }" @tap="onTap" />
     </template>
 
-    <p class="text-center text-xs text-stone-500">
-      Up to {{ infoStore.info.maxHoursPerBooking }} hours per booking · Pay by QR (any amount, rest at the venue) ·
-      Bookings are confirmed by the owner
-    </p>
+    <ul class="grid gap-2 text-xs text-stone-600 sm:grid-cols-3">
+      <li class="rounded-[10px] border border-line bg-white px-3 py-2">
+        <span class="display block text-sm text-ink">Up to {{ infoStore.info.maxHoursPerBooking }} hours</span>per booking, one court
+      </li>
+      <li class="rounded-[10px] border border-line bg-white px-3 py-2">
+        <span class="display block text-sm text-ink">Pay by QR</span>any amount now, the rest at the venue
+      </li>
+      <li class="rounded-[10px] border border-line bg-white px-3 py-2">
+        <span class="display block text-sm text-ink">Owner confirms</span>you get the receipt by email
+      </li>
+    </ul>
 
-    <!-- Reserve bar -->
-    <div
-      v-if="selection && selectedCourt"
-      class="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
-    >
+    <!-- Reserve bar: ink, with the ball-yellow button (the player's pick) -->
+    <div v-if="selection && selectedCourt" class="fixed inset-x-0 bottom-0 z-30 bg-ink pb-[env(safe-area-inset-bottom)] text-white">
       <div class="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
         <div class="min-w-0">
-          <p class="truncate text-sm font-semibold">
+          <p class="display truncate text-lg">
             {{ selectedCourt.name }} · {{ hourRangeLabel(selection.startHour, selection.hours) }}
           </p>
-          <p class="text-xs text-stone-600">
+          <p class="text-xs text-white/70">
             {{ selection.hours }} hr{{ selection.hours > 1 ? 's' : '' }} ·
-            <span class="font-semibold text-stone-900">{{ peso(total) }}</span>
+            <span class="font-semibold text-ball">{{ peso(total) }}</span>
           </p>
         </div>
-        <button class="btn-primary shrink-0 px-6" @click="reserve">Reserve</button>
+        <button class="btn-ball shrink-0 px-6" @click="reserve">Reserve</button>
       </div>
     </div>
 

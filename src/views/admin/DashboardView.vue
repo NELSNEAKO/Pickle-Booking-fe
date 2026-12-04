@@ -50,27 +50,27 @@ onMounted(load);
           :class="data.pendingCount ? 'border-amber-300 bg-amber-50' : ''"
         >
           <p class="text-xs font-medium text-stone-500">Waiting for approval</p>
-          <p class="text-2xl font-bold" :class="data.pendingCount ? 'text-amber-700' : ''">{{ data.pendingCount }}</p>
+          <p class="display text-[2rem]" :class="data.pendingCount ? 'text-amber-700' : ''">{{ data.pendingCount }}</p>
         </RouterLink>
         <div class="card">
           <p class="text-xs font-medium text-stone-500">Bookings this day</p>
-          <p class="text-2xl font-bold">{{ data.bookings.length }}</p>
+          <p class="display text-[2rem]">{{ data.bookings.length }}</p>
         </div>
         <div class="card">
           <p class="text-xs font-medium text-stone-500">Collected</p>
-          <p class="text-2xl font-bold text-brand-700">{{ peso(data.collections.totalCentavos) }}</p>
+          <p class="display text-[2rem] text-brand-700">{{ peso(data.collections.totalCentavos) }}</p>
           <p class="text-[11px] text-stone-500">
             Online (QR) {{ peso(data.collections.onlineCentavos) }} · At venue {{ peso(data.collections.venueCentavos) }}
           </p>
         </div>
         <div class="card">
           <p class="text-xs font-medium text-stone-500">Balance to collect</p>
-          <p class="text-2xl font-bold">{{ data.unpaidCount }}</p>
+          <p class="display text-[2rem]">{{ data.unpaidCount }}</p>
         </div>
       </div>
 
       <section class="space-y-2">
-        <h2 class="font-semibold">Bookings</h2>
+        <h2 class="section-title">Bookings</h2>
         <p v-if="!data.bookings.length" class="card text-center text-sm text-stone-500">No bookings for this day.</p>
         <BookingRow v-for="b in data.bookings" :key="b.id" :booking="b" @open="open = $event" />
       </section>

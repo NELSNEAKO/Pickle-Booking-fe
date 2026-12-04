@@ -114,7 +114,7 @@ function confirmNoShow() {
     </dl>
 
     <!-- Payment proof: compare it with the GCash / Maya / bank history before approving -->
-    <div v-if="b.proofUrl" class="rounded-xl bg-stone-100 p-3">
+    <div v-if="b.proofUrl" class="rounded-[10px] bg-chalk p-3">
       <div class="flex items-center justify-between gap-3">
         <p class="text-sm font-semibold">Payment proof</p>
         <button type="button" class="text-xs font-semibold text-brand-700 underline" @click="bigProof = !bigProof">
@@ -122,14 +122,14 @@ function confirmNoShow() {
         </button>
       </div>
       <a :href="b.proofUrl" target="_blank" rel="noopener">
-        <img :src="b.proofUrl" alt="Payment proof" class="mt-2 rounded-lg ring-1 ring-stone-200" :class="bigProof ? 'w-full' : 'max-h-48'" />
+        <img :src="b.proofUrl" alt="Payment proof" class="mt-2 rounded-lg ring-1 ring-line" :class="bigProof ? 'w-full' : 'max-h-48'" />
       </a>
     </div>
 
     <p v-if="error" class="error-box">{{ error }}</p>
 
     <!-- Reason form for reject / cancel -->
-    <form v-if="reasonFor" class="space-y-2 rounded-xl bg-stone-100 p-3" @submit.prevent="submitReason">
+    <form v-if="reasonFor" class="space-y-2 rounded-[10px] bg-chalk p-3" @submit.prevent="submitReason">
       <label class="label">
         {{ reasonFor === 'reject' ? 'Reason for rejecting (emailed to the player)' : 'Reason for cancelling' }}
       </label>

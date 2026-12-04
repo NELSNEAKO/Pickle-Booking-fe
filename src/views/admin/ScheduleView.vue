@@ -86,7 +86,7 @@ onMounted(load);
 
     <template v-if="data">
       <p v-if="!hours.length" class="card text-center text-stone-500">Closed on this day.</p>
-      <div v-else class="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+      <div v-else class="overflow-x-auto rounded-[14px] border border-line bg-white">
         <table class="w-full border-separate border-spacing-1 text-xs">
           <thead>
             <tr>

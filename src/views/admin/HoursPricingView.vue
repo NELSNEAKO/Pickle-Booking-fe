@@ -114,7 +114,7 @@ onMounted(load);
   <div class="mx-auto max-w-2xl space-y-6">
     <h1 class="page-title">Hours & pricing</h1>
     <p v-if="error" class="error-box">{{ error }}</p>
-    <p v-if="saved" class="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">{{ saved }}</p>
+    <p v-if="saved" class="rounded-[10px] bg-brand-50 px-3 py-2 text-sm text-brand-800">{{ saved }}</p>
 
     <section class="card space-y-3">
       <h2 class="font-semibold">Opening hours</h2>
@@ -155,7 +155,7 @@ onMounted(load);
       </div>
       <p class="text-sm text-stone-600">A court-specific price wins over an "All courts" price.</p>
 
-      <div v-for="r in rules" :key="r.id" class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 px-3 py-2 text-sm">
+      <div v-for="r in rules" :key="r.id" class="flex items-center justify-between gap-2 rounded-[10px] border border-line px-3 py-2 text-sm">
         <div>
           <p class="font-semibold">{{ r.label }} · {{ peso(r.pricePerHourCentavos) }}/hr</p>
           <p class="text-xs text-stone-600">
@@ -169,7 +169,7 @@ onMounted(load);
       </div>
       <p v-if="!rules.length && !editing" class="text-sm text-stone-500">No special prices.</p>
 
-      <form v-if="editing" class="space-y-3 rounded-xl bg-stone-100 p-3" @submit.prevent="saveRule">
+      <form v-if="editing" class="space-y-3 rounded-[10px] bg-chalk p-3" @submit.prevent="saveRule">
         <div class="grid gap-2 sm:grid-cols-2">
           <div>
             <label class="label">Name</label>
@@ -209,7 +209,7 @@ onMounted(load);
               :key="d"
               type="button"
               class="rounded-lg px-3 py-1.5 text-sm font-medium ring-1"
-              :class="ruleForm.daysOfWeek.includes(i) ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white ring-stone-300'"
+              :class="ruleForm.daysOfWeek.includes(i) ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white ring-line'"
               @click="toggleDay(i)"
             >
               {{ d }}

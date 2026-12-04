@@ -36,16 +36,16 @@ onBeforeUnmount(() => admin.stopPolling());
 
 <template>
   <div class="min-h-dvh lg:flex">
-    <aside class="sticky top-0 z-20 border-b border-stone-800 bg-stone-900 text-stone-100 lg:h-dvh lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
+    <aside class="sticky top-0 z-20 border-b border-white/10 bg-ink text-white lg:h-dvh lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
       <div class="flex items-center justify-between gap-2 px-4 py-3 lg:block lg:py-5">
-        <RouterLink to="/admin" class="flex min-w-0 items-center gap-2 font-bold">
+        <RouterLink to="/admin" class="flex min-w-0 items-center gap-2.5">
           <img :src="site.logo" alt="" class="size-7 shrink-0" />
-          <span class="truncate">{{ infoStore.info.facilityName }}</span>
+          <span class="display truncate text-lg tracking-[0.03em]">{{ infoStore.info.facilityName }}</span>
         </RouterLink>
-        <p class="hidden text-xs text-stone-400 lg:mt-1 lg:block">Admin · {{ auth.user?.name }}</p>
+        <p class="hidden text-xs text-white/60 lg:mt-1 lg:block">Admin · {{ auth.user?.name }}</p>
         <div class="flex gap-1 text-xs lg:hidden">
-          <RouterLink to="/" class="rounded-lg px-2 py-1 hover:bg-stone-800">Site</RouterLink>
-          <button class="rounded-lg px-2 py-1 hover:bg-stone-800" @click="signOut">Sign out</button>
+          <RouterLink to="/" class="rounded-[8px] px-2 py-1 hover:bg-white/10">Site</RouterLink>
+          <button class="rounded-[8px] px-2 py-1 hover:bg-white/10" @click="signOut">Sign out</button>
         </div>
       </div>
       <nav class="flex gap-1 overflow-x-auto px-3 pb-3 text-sm [scrollbar-width:none] lg:flex-col lg:overflow-visible">
@@ -53,22 +53,22 @@ onBeforeUnmount(() => admin.stopPolling());
           v-for="l in links"
           :key="l.to"
           :to="l.to"
-          class="flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 whitespace-nowrap text-stone-300 hover:bg-stone-800 hover:text-white"
+          class="flex shrink-0 items-center justify-between gap-2 rounded-[8px] px-3 py-2 whitespace-nowrap text-white/75 hover:bg-white/10 hover:text-white"
           :exact-active-class="l.exact ? '!bg-brand-700 !text-white' : ''"
           :active-class="l.exact ? '' : '!bg-brand-700 !text-white'"
         >
           {{ l.label }}
           <span
             v-if="l.badge && admin.pendingCount"
-            class="rounded-full bg-amber-400 px-1.5 text-xs font-bold text-stone-900"
+            class="rounded-full bg-amber-400 px-1.5 text-xs font-bold text-ink"
           >{{ admin.pendingCount }}</span>
         </RouterLink>
       </nav>
       <div class="mt-auto hidden space-y-1 px-3 pb-4 text-sm lg:block">
-        <RouterLink to="/" class="flex items-center gap-2 rounded-lg px-3 py-2 text-stone-400 hover:bg-stone-800">
+        <RouterLink to="/" class="flex items-center gap-2 rounded-[8px] px-3 py-2 text-white/60 hover:bg-white/10">
           <AppIcon name="arrow-left" /> Booking site
         </RouterLink>
-        <button class="block w-full rounded-lg px-3 py-2 text-left text-stone-400 hover:bg-stone-800" @click="signOut">
+        <button class="block w-full rounded-[8px] px-3 py-2 text-left text-white/60 hover:bg-white/10" @click="signOut">
           Sign out
         </button>
       </div>

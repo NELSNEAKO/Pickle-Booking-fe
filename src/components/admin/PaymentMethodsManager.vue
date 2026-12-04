@@ -77,12 +77,12 @@ onMounted(load);
       <button v-if="!editing" type="button" class="btn-secondary btn-sm shrink-0" @click="edit(null)">Add QR</button>
     </div>
 
-    <p v-if="!methods.length && !editing" class="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">
+    <p v-if="!methods.length && !editing" class="rounded-[10px] bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">
       No QR codes yet — players can't book until you add at least one.
     </p>
 
-    <div v-for="m in methods" :key="m.id" class="flex items-center gap-3 rounded-xl border border-stone-200 p-2" :class="{ 'opacity-60': !m.isActive }">
-      <img :src="m.qrUrl" :alt="`${m.label} QR`" class="h-16 w-16 rounded-lg object-cover ring-1 ring-stone-200" />
+    <div v-for="m in methods" :key="m.id" class="flex items-center gap-3 rounded-[10px] border border-line p-2" :class="{ 'opacity-60': !m.isActive }">
+      <img :src="m.qrUrl" :alt="`${m.label} QR`" class="h-16 w-16 rounded-lg object-cover ring-1 ring-line" />
       <div class="min-w-0 flex-1 text-sm">
         <p class="font-semibold">{{ m.label }} <span v-if="!m.isActive" class="text-xs font-normal text-stone-500">(hidden)</span></p>
         <p class="truncate text-xs text-stone-600">{{ [m.accountName, m.accountNumber].filter(Boolean).join(' · ') || '—' }}</p>
@@ -94,7 +94,7 @@ onMounted(load);
       </div>
     </div>
 
-    <form v-if="editing" class="space-y-3 rounded-xl bg-stone-100 p-3" @submit.prevent="save">
+    <form v-if="editing" class="space-y-3 rounded-[10px] bg-chalk p-3" @submit.prevent="save">
       <div class="grid gap-2 sm:grid-cols-3">
         <div>
           <label class="label" for="pm-label">Name</label>

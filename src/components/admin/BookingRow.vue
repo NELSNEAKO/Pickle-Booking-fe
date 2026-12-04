@@ -13,7 +13,7 @@ defineEmits(['open']);
 <template>
   <button
     type="button"
-    class="flex w-full items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-left text-sm transition hover:border-brand-500"
+    class="flex w-full items-center justify-between gap-3 rounded-[10px] border border-line bg-white px-3 py-2.5 text-left text-sm transition hover:border-brand-500"
     @click="$emit('open', booking)"
   >
     <div class="min-w-0">

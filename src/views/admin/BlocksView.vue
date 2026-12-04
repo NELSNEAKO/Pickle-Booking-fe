@@ -67,7 +67,7 @@ onMounted(load);
       <p class="text-sm text-stone-600">Close a court (or all courts) for maintenance, events or tournaments.</p>
     </div>
     <p v-if="error" class="error-box">{{ error }}</p>
-    <p v-if="warning" class="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">{{ warning }}</p>
+    <p v-if="warning" class="rounded-[10px] bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">{{ warning }}</p>
 
     <form class="card grid gap-3 sm:grid-cols-2" @submit.prevent="add">
       <div>

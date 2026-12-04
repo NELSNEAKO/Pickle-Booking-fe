@@ -134,7 +134,7 @@ async function submitRegister() {
 
   <!-- Create account (one step) -->
   <form v-else class="space-y-4" @submit.prevent="submitRegister">
-    <p v-if="notice" class="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">{{ notice }}</p>
+    <p v-if="notice" class="rounded-[10px] bg-brand-50 px-3 py-2 text-sm text-brand-800">{{ notice }}</p>
     <p v-else class="text-sm text-stone-600">Create an account to book. It only takes a minute.</p>
     <div>
       <label for="reg-phone" class="label">Mobile number</label>
@@ -164,7 +164,7 @@ async function submitRegister() {
         (<a href="/privacy" target="_blank" rel="noopener" class="underline">full policy</a>).
       </span>
     </label>
-    <div v-if="showPrivacy" class="rounded-xl bg-stone-100 p-3 text-xs leading-relaxed text-stone-700">
+    <div v-if="showPrivacy" class="rounded-[10px] bg-chalk p-3 text-xs leading-relaxed text-stone-700">
       {{ infoStore.info.facilityName }} collects your mobile number, name, email and payment screenshots only to manage
       your court bookings: confirming bookings, sending receipts and reminders, and contacting you about your booking.
       Only the facility's staff can see your details. We don't sell or share them. Under the Data Privacy Act of 2012

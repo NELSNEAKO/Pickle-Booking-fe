@@ -25,7 +25,7 @@ defineExpose({ focus });
   <div>
     <div class="mb-1 flex items-center justify-between">
       <label :for="id" class="label mb-0">{{ props.label }}</label>
-      <button type="button" class="text-xs font-semibold text-stone-500 hover:text-stone-800" @click="show = !show">
+      <button type="button" class="text-xs font-semibold text-stone-600 hover:text-ink" @click="show = !show">
         {{ show ? 'Hide' : 'Show' }}
       </button>
     </div>
@@ -48,8 +48,8 @@ defineExpose({ focus });
         <div
           v-for="i in 6"
           :key="i"
-          class="flex h-12 items-center justify-center rounded-xl border-2 bg-white text-xl font-bold"
-          :class="model.length === i - 1 ? 'border-brand-600' : model.length >= i ? 'border-stone-400' : 'border-stone-200'"
+          class="flex h-12 items-center justify-center rounded-[10px] border-2 bg-white font-display text-2xl font-bold text-ink"
+          :class="model.length === i - 1 ? 'border-brand-700' : model.length >= i ? 'border-ink-soft' : 'border-line'"
         >
           <template v-if="model.length >= i">{{ show ? model[i - 1] : '•' }}</template>
         </div>
