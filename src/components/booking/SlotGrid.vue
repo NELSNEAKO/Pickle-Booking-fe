@@ -33,8 +33,9 @@ function cellClass(court, slot) {
   }
 }
 
-function cellText(slot) {
-  if (slot.status === 'available') return peso(slot.priceCentavos);
+// Prices stay hidden until a slot is tapped; open slots just say "Open".
+function cellText(court, slot) {
+  if (slot.status === 'available') return isSelected(court, slot.hour) ? peso(slot.priceCentavos) : 'Open';
   if (slot.status === 'booked') return 'Booked';
   if (slot.status === 'blocked') return 'Closed';
   return '—';
@@ -65,10 +66,10 @@ function cellText(slot) {
               :class="cellClass(court, slotOf(court, hour))"
               :disabled="slotOf(court, hour).status !== 'available'"
               :aria-pressed="isSelected(court, hour)"
-              :aria-label="`${court.name} ${hourLabel(hour)} ${cellText(slotOf(court, hour))}`"
+              :aria-label="`${court.name} ${hourLabel(hour)} ${cellText(court, slotOf(court, hour))}`"
               @click="emit('tap', court, slotOf(court, hour))"
             >
-              {{ cellText(slotOf(court, hour)) }}
+              {{ cellText(court, slotOf(court, hour)) }}
             </button>
           </td>
         </tr>
