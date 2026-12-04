@@ -23,15 +23,30 @@ export const useAuthStore = defineStore('auth', () => {
     await loading;
   }
 
-  async function verifyOtp(phone, code, consent) {
-    const r = await authApi.verifyOtp(phone, code, consent);
-    user.value = r.user;
+  function setUser(u) {
+    user.value = u;
     loaded.value = true;
-    return r;
   }
 
-  async function updateName(name) {
-    const r = await authApi.updateMe(name);
+  // Returns 'signed_in' or 'new' (number has no account yet).
+  async function signIn(phone, pin) {
+    const r = await authApi.signIn(phone, pin);
+    if (r.status === 'signed_in') setUser(r.user);
+    return r.status;
+  }
+
+  async function register(body) {
+    const r = await authApi.register(body);
+    setUser(r.user);
+  }
+
+  async function resetPin(token, pin) {
+    const r = await authApi.resetPin(token, pin);
+    setUser(r.user);
+  }
+
+  async function updateProfile(body) {
+    const r = await authApi.updateMe(body);
     user.value = r.user;
   }
 
@@ -40,5 +55,5 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null;
   }
 
-  return { user, loaded, isLoggedIn, isAdmin, ensureLoaded, verifyOtp, updateName, logout };
+  return { user, loaded, isLoggedIn, isAdmin, ensureLoaded, signIn, register, resetPin, updateProfile, logout };
 });

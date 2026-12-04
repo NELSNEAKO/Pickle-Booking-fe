@@ -10,6 +10,15 @@ const routes = [
     children: [
       { path: '', name: 'home', component: () => import('@/views/public/HomeView.vue') },
       { path: 'login', name: 'login', component: () => import('@/views/public/LoginView.vue') },
+      { path: 'checkout', name: 'checkout', component: () => import('@/views/public/CheckoutView.vue') },
+      { path: 'forgot-pin', name: 'forgot-pin', component: () => import('@/views/public/ForgotPinView.vue') },
+      { path: 'reset-pin', name: 'reset-pin', component: () => import('@/views/public/ResetPinView.vue') },
+      {
+        path: 'account',
+        name: 'account',
+        component: () => import('@/views/player/AccountView.vue'),
+        meta: { requiresAuth: true },
+      },
       {
         path: 'bookings',
         name: 'my-bookings',

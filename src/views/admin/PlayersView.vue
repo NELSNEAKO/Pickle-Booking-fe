@@ -15,6 +15,17 @@ const error = ref('');
 const detail = ref(null); // { player, bookings }
 const showAdd = ref(false);
 const addForm = reactive({ phone: '', name: '', role: 'ADMIN' });
+const shownPin = ref(null); // { who, pin } — a temporary PIN, shown once
+
+async function giveTempPin(player) {
+  if (!confirm(`Set a new temporary PIN for ${player.name || 'this player'}? Their current PIN stops working.`)) return;
+  try {
+    const { pin } = await adminApi.tempPin(player.id);
+    shownPin.value = { who: player.name || formatPhone(player.phone), pin };
+  } catch (err) {
+    error.value = errorMessage(err);
+  }
+}
 
 async function load() {
   try {
@@ -45,8 +56,9 @@ async function act(fn) {
 
 async function addPerson() {
   try {
-    await adminApi.addPlayer({ ...addForm });
+    const { player, pin } = await adminApi.addPlayer({ ...addForm });
     showAdd.value = false;
+    if (pin) shownPin.value = { who: player.name, pin };
     Object.assign(addForm, { phone: '', name: '', role: 'ADMIN' });
     load();
   } catch (err) {
@@ -65,7 +77,7 @@ onMounted(load);
     </div>
 
     <form class="flex flex-wrap gap-2" @submit.prevent="load">
-      <input v-model="q" class="input min-w-48 flex-1" placeholder="Name or phone" />
+      <input v-model="q" class="input min-w-48 flex-1" placeholder="Name, phone or email" />
       <label class="flex items-center gap-1.5 text-sm">
         <input v-model="blockedOnly" type="checkbox" class="size-4 accent-brand-700" @change="load" /> Blocked only
       </label>
@@ -86,7 +98,10 @@ onMounted(load);
             {{ p.name || '(no name yet)' }}
             <span v-if="p.role === 'ADMIN'" class="ml-1 rounded bg-stone-800 px-1.5 text-[10px] font-bold text-white">ADMIN</span>
           </p>
-          <p class="text-xs text-stone-600">{{ formatPhone(p.phone) }} · {{ p.bookingCount }} booking{{ p.bookingCount === 1 ? '' : 's' }}</p>
+          <p class="text-xs text-stone-600">
+            {{ formatPhone(p.phone) }}<template v-if="p.email"> · {{ p.email }}</template> · {{ p.bookingCount }}
+            booking{{ p.bookingCount === 1 ? '' : 's' }}<template v-if="!p.hasPin"> · <span class="text-amber-700">no PIN</span></template>
+          </p>
         </div>
         <div class="shrink-0 text-right text-xs">
           <span v-if="p.isBookingBlocked" class="rounded bg-red-600 px-1.5 py-0.5 font-semibold text-white">Blocked</span>
@@ -100,6 +115,7 @@ onMounted(load);
       <div class="space-y-4">
         <div class="text-sm">
           <p><a :href="`tel:${detail.player.phone}`" class="text-brand-700 underline">{{ formatPhone(detail.player.phone) }}</a></p>
+          <p v-if="detail.player.email"><a :href="`mailto:${detail.player.email}`" class="text-brand-700 underline">{{ detail.player.email }}</a></p>
           <p class="text-stone-600">Joined {{ dateTime(detail.player.createdAt) }} · {{ detail.player.noShowCount }} no-show strike(s)</p>
           <p v-if="detail.player.isBookingBlocked" class="mt-2 rounded-lg bg-red-50 px-2 py-1 text-red-700">
             Online booking is blocked for this player.
@@ -117,6 +133,9 @@ onMounted(load);
           >
             {{ detail.player.role === 'ADMIN' ? 'Remove admin' : 'Make admin' }}
           </button>
+          <button class="btn-ghost w-full" @click="giveTempPin(detail.player)">
+            {{ detail.player.hasPin ? 'Forgot PIN? Set a temporary PIN' : 'Set a PIN for this account' }}
+          </button>
         </div>
         <div class="space-y-2">
           <h3 class="text-sm font-semibold">Recent bookings</h3>
@@ -128,7 +147,9 @@ onMounted(load);
 
     <AppModal v-if="showAdd" title="Add staff or admin" @close="showAdd = false">
       <form class="space-y-3" @submit.prevent="addPerson">
-        <p class="text-sm text-stone-600">They sign in with this phone number and an SMS code, like players do.</p>
+        <p class="text-sm text-stone-600">
+          They sign in with this phone number and a 6-digit PIN. You'll see a temporary PIN to give them; they can change it in Account.
+        </p>
         <div>
           <label class="label">Mobile number</label>
           <input v-model="addForm.phone" type="tel" class="input" placeholder="0917 123 4567" />
@@ -146,6 +167,15 @@ onMounted(load);
         </div>
         <button class="btn-primary w-full" :disabled="!addForm.phone || addForm.name.trim().length < 2">Save</button>
       </form>
+    </AppModal>
+
+    <AppModal v-if="shownPin" title="Temporary PIN" @close="shownPin = null">
+      <div class="space-y-3 text-center">
+        <p class="text-sm text-stone-600">Give this PIN to <span class="font-semibold">{{ shownPin.who }}</span>. It's shown only once.</p>
+        <p class="font-mono text-4xl font-bold tracking-[0.3em] text-brand-800">{{ shownPin.pin }}</p>
+        <p class="text-xs text-stone-500">They can change it after signing in, under Account → Change PIN.</p>
+        <button class="btn-primary w-full" @click="shownPin = null">Done</button>
+      </div>
     </AppModal>
   </div>
 </template>

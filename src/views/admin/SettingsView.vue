@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { adminApi } from '@/api';
 import { errorMessage } from '@/api/http';
+import PaymentMethodsManager from '@/components/admin/PaymentMethodsManager.vue';
 import { useInfoStore } from '@/stores/info';
 
 const infoStore = useInfoStore();
@@ -21,12 +22,14 @@ const FIELDS = [
   'noShowStrikeLimit',
   'reminderEnabled',
   'reminderHoursBefore',
+  'paymentHoldMinutes',
 ];
 
 onMounted(async () => {
   try {
     const { settings } = await adminApi.settings();
     form.value = Object.fromEntries(FIELDS.map((k) => [k, settings[k]]));
+    form.value.paymentHoldMinutes ??= 15;
   } catch (err) {
     error.value = errorMessage(err);
   }
@@ -38,7 +41,7 @@ async function save() {
   saved.value = false;
   try {
     const body = { ...form.value };
-    for (const k of ['maxHoursPerBooking', 'bookingWindowDays', 'maxActiveBookings', 'noShowStrikeLimit', 'reminderHoursBefore']) {
+    for (const k of ['maxHoursPerBooking', 'bookingWindowDays', 'maxActiveBookings', 'noShowStrikeLimit', 'reminderHoursBefore', 'paymentHoldMinutes']) {
       body[k] = Number(body[k]);
     }
     body.messengerUrl = body.messengerUrl.trim();
@@ -100,11 +103,15 @@ async function save() {
             <label class="label">No-shows before online booking is blocked</label>
             <input v-model="form.noShowStrikeLimit" type="number" min="1" max="20" class="input" />
           </div>
+          <div>
+            <label class="label">Minutes to pay and upload proof</label>
+            <input v-model="form.paymentHoldMinutes" type="number" min="5" max="120" class="input" />
+          </div>
         </div>
       </section>
 
       <section class="card space-y-3">
-        <h2 class="font-semibold">Reminder SMS</h2>
+        <h2 class="font-semibold">Reminder email</h2>
         <label class="flex items-center gap-2 text-sm">
           <input v-model="form.reminderEnabled" type="checkbox" class="size-4 accent-brand-700" />
           Send players a reminder before confirmed bookings
@@ -120,5 +127,7 @@ async function save() {
         <span v-if="saved" class="text-sm font-medium text-brand-700">Saved ✓</span>
       </div>
     </form>
+
+    <PaymentMethodsManager />
   </div>
 </template>

@@ -65,8 +65,12 @@ onBeforeUnmount(() => clearInterval(poll));
           <ReferenceQr :value="booking.referenceNo" />
         </div>
 
-        <p v-if="booking.status === 'PENDING_APPROVAL'" class="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Your booking was sent to the owner. Your slots are held, and you'll get an SMS once it's approved.
+        <div v-if="booking.status === 'AWAITING_PAYMENT'" class="space-y-2 rounded-xl bg-orange-50 px-3 py-2 text-sm text-orange-900">
+          <p>Your slot is held while you pay. Send your payment proof to finish booking.</p>
+          <RouterLink :to="{ name: 'checkout', query: { ref: booking.referenceNo } }" class="btn-primary btn-sm">Continue to payment</RouterLink>
+        </div>
+        <p v-else-if="booking.status === 'PENDING_APPROVAL'" class="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          Thanks! We got your payment proof. The owner will check it and confirm your booking by email. Your slot is held until then.
         </p>
         <p v-else-if="booking.status === 'CONFIRMED' && isUpcoming" class="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">
           You're all set! Show this reference number or QR code at the counter.
@@ -76,7 +80,7 @@ onBeforeUnmount(() => clearInterval(poll));
           <span v-if="booking.rejectReason" class="block font-semibold">Reason: {{ booking.rejectReason }}</span>
         </p>
         <p v-else-if="booking.status === 'EXPIRED'" class="rounded-xl bg-stone-100 px-3 py-2 text-sm text-stone-700">
-          This booking wasn't approved in time.
+          {{ booking.proofSubmittedAt ? "This booking wasn't approved in time." : 'Payment was not sent in time, so the slot was released.' }}
         </p>
         <p v-else-if="booking.status === 'CANCELLED'" class="rounded-xl bg-stone-100 px-3 py-2 text-sm text-stone-700">
           This booking was cancelled.
@@ -92,17 +96,31 @@ onBeforeUnmount(() => clearInterval(poll));
           <div class="flex justify-between gap-3"><dt class="text-stone-500">Date</dt><dd class="font-semibold">{{ longDate(booking.startAt) }}</dd></div>
           <div class="flex justify-between gap-3"><dt class="text-stone-500">Time</dt><dd class="font-semibold">{{ bookingTimeRange(booking) }}</dd></div>
           <div class="flex justify-between gap-3 border-t border-stone-200 pt-2">
-            <dt class="text-stone-500">{{ booking.paidAt ? 'Paid' : 'Pay at the venue' }}</dt>
+            <dt class="text-stone-500">Total</dt><dd class="font-semibold">{{ peso(booking.totalCentavos) }}</dd>
+          </div>
+          <div v-if="booking.proofSubmittedAt" class="flex justify-between gap-3">
+            <dt class="text-stone-500">Paid online</dt>
+            <dd class="font-semibold">{{ peso(booking.paidOnlineCentavos) }} <span class="text-xs text-stone-500">({{ booking.paymentMethodLabel }})</span></dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-stone-500">Balance at the venue</dt>
             <dd class="text-base font-bold">
-              {{ peso(booking.totalCentavos) }}
-              <span v-if="booking.paidAt" class="text-xs font-semibold text-brand-700">✓ {{ booking.paidMethod }}</span>
+              <template v-if="booking.balanceCentavos === 0">Fully paid ✓</template>
+              <template v-else>
+                {{ peso(booking.balanceCentavos) }}
+                <span v-if="booking.paidAt" class="text-xs font-semibold text-brand-700">✓ paid</span>
+              </template>
             </dd>
+          </div>
+          <div v-if="booking.proofUrl" class="flex items-center justify-between gap-3">
+            <dt class="text-stone-500">Your proof</dt>
+            <dd><a :href="booking.proofUrl" target="_blank" rel="noopener"><img :src="booking.proofUrl" alt="Payment proof" class="h-16 w-16 rounded-lg object-cover ring-1 ring-stone-200" /></a></dd>
           </div>
           <div class="flex justify-between gap-3 text-xs text-stone-500"><dt>Booked</dt><dd>{{ dateTime(booking.createdAt) }}</dd></div>
         </dl>
       </div>
 
-      <ContactOwner v-if="isUpcoming && ['PENDING_APPROVAL', 'CONFIRMED'].includes(booking.status)" />
+      <ContactOwner v-if="isUpcoming && ['AWAITING_PAYMENT', 'PENDING_APPROVAL', 'CONFIRMED'].includes(booking.status)" />
 
       <div class="flex gap-2">
         <RouterLink to="/bookings" class="btn-secondary flex-1">My bookings</RouterLink>

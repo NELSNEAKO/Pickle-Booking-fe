@@ -26,8 +26,10 @@ defineEmits(['open']);
     </div>
     <div class="shrink-0 space-y-1 text-right">
       <StatusBadge :status="booking.status" />
-      <p class="text-xs" :class="booking.paidAt ? 'font-semibold text-brand-700' : 'text-stone-500'">
-        {{ peso(booking.totalCentavos) }}{{ booking.paidAt ? ' ✓' : '' }}
+      <p class="text-xs" :class="booking.paidAt || booking.balanceCentavos === 0 ? 'font-semibold text-brand-700' : 'text-stone-500'">
+        <template v-if="booking.balanceCentavos === 0 || booking.paidAt">{{ peso(booking.totalCentavos) }} ✓</template>
+        <template v-else-if="booking.paidOnlineCentavos">{{ peso(booking.balanceCentavos) }} due</template>
+        <template v-else>{{ peso(booking.totalCentavos) }}</template>
       </p>
     </div>
   </button>

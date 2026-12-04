@@ -14,7 +14,7 @@ const error = ref('');
 const now = new Date();
 const upcoming = computed(() =>
   bookings.value
-    .filter((b) => ['PENDING_APPROVAL', 'CONFIRMED'].includes(b.status) && new Date(b.endAt) > now)
+    .filter((b) => ['AWAITING_PAYMENT', 'PENDING_APPROVAL', 'CONFIRMED'].includes(b.status) && new Date(b.endAt) > now)
     .sort((a, b) => new Date(a.startAt) - new Date(b.startAt)),
 );
 const past = computed(() => bookings.value.filter((b) => !upcoming.value.includes(b)));

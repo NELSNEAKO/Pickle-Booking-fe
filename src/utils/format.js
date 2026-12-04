@@ -75,6 +75,7 @@ export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'
 export const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const STATUS_LABELS = {
+  AWAITING_PAYMENT: 'Waiting for payment',
   PENDING_APPROVAL: 'Waiting for approval',
   CONFIRMED: 'Confirmed',
   REJECTED: 'Not approved',

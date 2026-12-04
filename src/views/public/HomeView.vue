@@ -1,21 +1,16 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { bookingApi, publicApi } from '@/api';
-import { errorCode, errorMessage } from '@/api/http';
-import AppModal from '@/components/AppModal.vue';
+import { useRouter } from 'vue-router';
+import { publicApi } from '@/api';
+import { errorMessage } from '@/api/http';
 import DateStrip from '@/components/booking/DateStrip.vue';
 import SlotGrid from '@/components/booking/SlotGrid.vue';
 import { site } from '@/config/site';
-import { useAuthStore } from '@/stores/auth';
 import { useInfoStore } from '@/stores/info';
+import { saveCheckout } from '@/utils/checkout';
 import { addDays, hourRangeLabel, longDate, manilaToday, peso } from '@/utils/format';
 
-const PENDING_KEY = 'pb_pending_reservation';
-
-const route = useRoute();
 const router = useRouter();
-const auth = useAuthStore();
 const infoStore = useInfoStore();
 
 const date = ref(manilaToday());
@@ -24,9 +19,6 @@ const loading = ref(false);
 const loadError = ref('');
 const selection = ref(null);
 const notice = ref('');
-const confirmOpen = ref(false);
-const submitting = ref(false);
-const submitError = ref('');
 
 const maxHours = computed(() => grid.value?.maxHoursPerBooking ?? infoStore.info.maxHoursPerBooking);
 const selectedCourt = computed(() => grid.value?.courts.find((c) => c.id === selection.value?.courtId));
@@ -37,12 +29,12 @@ const selectedSlots = computed(() => {
 });
 const total = computed(() => selectedSlots.value.reduce((sum, s) => sum + s.priceCentavos, 0));
 
-async function load({ keepSelection = false } = {}) {
+async function load() {
   loading.value = true;
   loadError.value = '';
   try {
     grid.value = await publicApi.availability(date.value);
-    if (!keepSelection) selection.value = null;
+    selection.value = null;
   } catch (err) {
     loadError.value = errorMessage(err);
   } finally {
@@ -50,9 +42,7 @@ async function load({ keepSelection = false } = {}) {
   }
 }
 
-let resuming = false;
 watch(date, () => {
-  if (resuming) return;
   notice.value = '';
   load();
 });
@@ -86,61 +76,27 @@ function onTap(court, slot) {
   else selection.value = single;
 }
 
+// Hand the selection to the checkout page (sign in / sign up → summary → payment).
 function reserve() {
-  if (!selection.value) return;
-  if (!auth.isLoggedIn || !auth.user?.name) {
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ date: date.value, ...selection.value }));
-    router.push({ name: 'login', query: { redirect: '/?resume=1' } });
-    return;
-  }
-  submitError.value = '';
-  confirmOpen.value = true;
-}
-
-async function confirm() {
-  submitting.value = true;
-  submitError.value = '';
-  try {
-    const { booking } = await bookingApi.create({ date: date.value, ...selection.value });
-    sessionStorage.removeItem(PENDING_KEY);
-    router.push({ name: 'booking', params: { ref: booking.referenceNo } });
-  } catch (err) {
-    submitError.value = errorMessage(err);
-    if (errorCode(err) === 'SLOT_TAKEN') load();
-  } finally {
-    submitting.value = false;
-  }
+  if (!selection.value || !selectedCourt.value) return;
+  saveCheckout({
+    date: date.value,
+    courtId: selection.value.courtId,
+    courtName: selectedCourt.value.name,
+    startHour: selection.value.startHour,
+    hours: selection.value.hours,
+    totalCentavos: total.value,
+  });
+  router.push({ name: 'checkout' });
 }
 
 onMounted(async () => {
-  const saved = route.query.resume ? sessionStorage.getItem(PENDING_KEY) : null;
-  if (saved) {
-    try {
-      const p = JSON.parse(saved);
-      resuming = true; // the date watcher would reload and clear the restored selection
-      date.value = p.date;
-      await load();
-      resuming = false;
-      selection.value = { courtId: p.courtId, startHour: p.startHour, hours: p.hours };
-      const stillFree = selectedSlots.value.length === p.hours && selectedSlots.value.every((s) => s.status === 'available');
-      if (stillFree && auth.isLoggedIn) confirmOpen.value = true;
-      else if (!stillFree) {
-        selection.value = null;
-        notice.value = 'Sorry, the time you picked is no longer available. Please choose another.';
-      }
-    } catch {
-      /* ignore bad data */
-    }
-    sessionStorage.removeItem(PENDING_KEY);
-    router.replace({ query: {} });
-  } else {
-    await load();
-    // Late at night (or a closed day) nothing is left today — start on tomorrow instead.
-    const g = grid.value;
-    const nothingLeftToday =
-      g && date.value === manilaToday() && (g.isClosed || g.courts.every((c) => c.slots.every((s) => s.status === 'past')));
-    if (nothingLeftToday) date.value = addDays(date.value, 1);
-  }
+  await load();
+  // Late at night (or a closed day) nothing is left today — start on tomorrow instead.
+  const g = grid.value;
+  const nothingLeftToday =
+    g && date.value === manilaToday() && (g.isClosed || g.courts.every((c) => c.slots.every((s) => s.status === 'past')));
+  if (nothingLeftToday) date.value = addDays(date.value, 1);
 });
 </script>
 
@@ -177,8 +133,8 @@ onMounted(async () => {
     </template>
 
     <p class="text-center text-xs text-stone-500">
-      Up to {{ infoStore.info.maxHoursPerBooking }} hours per booking · {{ infoStore.info.maxActiveBookings }}
-      upcoming bookings per player · Bookings are approved by the owner
+      Up to {{ infoStore.info.maxHoursPerBooking }} hours per booking · Pay by QR (any amount, rest at the venue) ·
+      Bookings are confirmed by the owner
     </p>
 
     <!-- Reserve bar -->
@@ -193,35 +149,11 @@ onMounted(async () => {
           </p>
           <p class="text-xs text-stone-600">
             {{ selection.hours }} hr{{ selection.hours > 1 ? 's' : '' }} ·
-            <span class="font-semibold text-stone-900">{{ peso(total) }}</span> at the venue
+            <span class="font-semibold text-stone-900">{{ peso(total) }}</span>
           </p>
         </div>
         <button class="btn-primary shrink-0 px-6" @click="reserve">Reserve</button>
       </div>
     </div>
-
-    <AppModal v-if="confirmOpen" title="Confirm your booking" @close="confirmOpen = false">
-      <dl class="space-y-2 text-sm">
-        <div class="flex justify-between"><dt class="text-stone-500">Court</dt><dd class="font-semibold">{{ selectedCourt?.name }}</dd></div>
-        <div class="flex justify-between"><dt class="text-stone-500">Date</dt><dd class="font-semibold">{{ longDate(date) }}</dd></div>
-        <div class="flex justify-between">
-          <dt class="text-stone-500">Time</dt>
-          <dd class="font-semibold">{{ hourRangeLabel(selection.startHour, selection.hours) }}</dd>
-        </div>
-        <div class="flex justify-between border-t border-stone-200 pt-2">
-          <dt class="text-stone-500">Pay at the venue</dt><dd class="text-base font-bold">{{ peso(total) }}</dd>
-        </div>
-      </dl>
-      <p class="mt-4 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">
-        Your booking will be sent to the owner for approval. We'll hold these slots for you and send an SMS once it's approved.
-      </p>
-      <p v-if="submitError" class="error-box mt-3">{{ submitError }}</p>
-      <div class="mt-5 flex gap-2">
-        <button class="btn-secondary flex-1" :disabled="submitting" @click="confirmOpen = false">Back</button>
-        <button class="btn-primary flex-1" :disabled="submitting" @click="confirm">
-          {{ submitting ? 'Booking…' : 'Confirm booking' }}
-        </button>
-      </div>
-    </AppModal>
   </div>
 </template>

@@ -70,7 +70,9 @@ onMounted(load);
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="page-title">Pending approvals</h1>
-        <p class="text-sm text-stone-600">Soonest first. Players get an SMS when you approve or reject.</p>
+        <p class="text-sm text-stone-600">
+          Soonest first. Check each payment proof against your GCash / Maya history. Players get an email when you approve or reject.
+        </p>
       </div>
       <button v-if="selected.size" class="btn-primary" :disabled="busy" @click="approve([...selected])">
         Approve {{ selected.size }} selected
@@ -94,6 +96,9 @@ onMounted(load);
         :class="b.user.noShowCount ? 'border-red-200' : ''"
       >
         <input type="checkbox" class="size-5 accent-brand-700" :checked="selected.has(b.id)" @change="toggle(b.id)" />
+        <button v-if="b.proofUrl" class="shrink-0" title="View payment proof" @click="open = b">
+          <img :src="b.proofUrl" alt="Payment proof" class="h-16 w-16 rounded-lg object-cover ring-1 ring-stone-200" />
+        </button>
         <button class="min-w-0 flex-1 text-left" @click="open = b">
           <p class="font-semibold">{{ longDate(b.startAt) }} · {{ bookingTimeRange(b) }} · {{ b.court.name }}</p>
           <p class="text-sm text-stone-600">
@@ -103,11 +108,16 @@ onMounted(load);
             </span>
           </p>
           <p class="text-xs text-stone-500">
-            <span class="font-mono">{{ b.referenceNo }}</span> · {{ peso(b.totalCentavos) }} · requested {{ dateTime(b.createdAt) }}
+            <span class="font-mono">{{ b.referenceNo }}</span> · requested {{ dateTime(b.createdAt) }}
+          </p>
+          <p class="text-sm">
+            <span class="font-semibold text-brand-800">Paid {{ peso(b.paidOnlineCentavos) }}</span>
+            <span class="text-stone-500"> via {{ b.paymentMethodLabel }} of {{ peso(b.totalCentavos) }}</span>
+            <span v-if="b.balanceCentavos" class="text-stone-500"> · {{ peso(b.balanceCentavos) }} at venue</span>
           </p>
         </button>
         <div class="flex w-full gap-2 sm:w-auto">
-          <button class="btn-secondary flex-1 sm:flex-none" @click="open = b">Reject…</button>
+          <button class="btn-secondary flex-1 sm:flex-none" @click="open = b">Review…</button>
           <button class="btn-primary flex-1 sm:flex-none" :disabled="busy" @click="approve([b.id])">Approve</button>
         </div>
       </div>

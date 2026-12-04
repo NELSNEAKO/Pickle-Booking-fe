@@ -15,10 +15,13 @@ const error = ref('');
 const reasonFor = ref(null); // 'reject' | 'cancel'
 const reason = ref('');
 const payMethod = ref('CASH');
+const bigProof = ref(false);
 
 const b = computed(() => props.booking);
 const started = computed(() => new Date(b.value.startAt) <= new Date());
-const canPay = computed(() => ['CONFIRMED', 'COMPLETED'].includes(b.value.status) && !b.value.paidAt);
+// What's left to collect at the venue after the online payment.
+const balance = computed(() => b.value.balanceCentavos ?? b.value.totalCentavos);
+const canPay = computed(() => ['CONFIRMED', 'COMPLETED'].includes(b.value.status) && !b.value.paidAt && balance.value > 0);
 
 async function run(fn) {
   busy.value = true;
@@ -68,17 +71,34 @@ function confirmNoShow() {
           {{ b.user.noShowCount }} no-show{{ b.user.noShowCount > 1 ? 's' : '' }}
         </span>
         <span v-if="b.user.isBookingBlocked" class="ml-1 rounded bg-stone-800 px-1.5 text-xs font-semibold text-white">Blocked</span>
+        <span v-if="b.user.email" class="block text-xs font-normal text-stone-500">{{ b.user.email }}</span>
       </dd>
       <dt class="text-stone-500">Court</dt>
       <dd class="font-semibold">{{ b.court.name }}</dd>
       <dt class="text-stone-500">When</dt>
       <dd class="font-semibold">{{ longDate(b.startAt) }}, {{ bookingTimeRange(b) }}</dd>
-      <dt class="text-stone-500">Amount</dt>
+      <dt class="text-stone-500">Total</dt>
+      <dd class="font-semibold">{{ peso(b.totalCentavos) }}</dd>
+      <template v-if="b.proofSubmittedAt">
+        <dt class="text-stone-500">Paid online</dt>
+        <dd class="font-semibold">
+          {{ peso(b.paidOnlineCentavos) }}
+          <span class="text-xs font-normal text-stone-500">via {{ b.paymentMethodLabel }} · {{ dateTime(b.proofSubmittedAt) }}</span>
+        </dd>
+      </template>
+      <dt class="text-stone-500">At the venue</dt>
       <dd class="font-semibold">
-        {{ peso(b.totalCentavos) }}
-        <span v-if="b.paidAt" class="ml-1 text-xs font-semibold text-brand-700">✓ Paid ({{ b.paidMethod }}) {{ dateTime(b.paidAt) }}</span>
-        <span v-else-if="['CONFIRMED', 'COMPLETED'].includes(b.status)" class="ml-1 text-xs font-semibold text-amber-700">Unpaid</span>
+        <template v-if="balance === 0">Nothing — fully paid online</template>
+        <template v-else>
+          {{ peso(balance) }}
+          <span v-if="b.paidAt" class="ml-1 text-xs font-semibold text-brand-700">✓ Paid ({{ b.paidMethod }}) {{ dateTime(b.paidAt) }}</span>
+          <span v-else-if="['CONFIRMED', 'COMPLETED'].includes(b.status)" class="ml-1 text-xs font-semibold text-amber-700">Unpaid</span>
+        </template>
       </dd>
+      <template v-if="b.status === 'AWAITING_PAYMENT' && b.holdExpiresAt">
+        <dt class="text-stone-500">Hold</dt>
+        <dd>Waiting for payment until {{ dateTime(b.holdExpiresAt) }}</dd>
+      </template>
       <template v-if="b.rejectReason">
         <dt class="text-stone-500">Rejected</dt><dd>{{ b.rejectReason }}</dd>
       </template>
@@ -90,14 +110,32 @@ function confirmNoShow() {
       </template>
     </dl>
 
+    <!-- Payment proof: compare it with the GCash / Maya / bank history before approving -->
+    <div v-if="b.proofUrl" class="rounded-xl bg-stone-100 p-3">
+      <div class="flex items-center justify-between gap-3">
+        <p class="text-sm font-semibold">Payment proof</p>
+        <button type="button" class="text-xs font-semibold text-brand-700 underline" @click="bigProof = !bigProof">
+          {{ bigProof ? 'Smaller' : 'Bigger' }}
+        </button>
+      </div>
+      <a :href="b.proofUrl" target="_blank" rel="noopener">
+        <img :src="b.proofUrl" alt="Payment proof" class="mt-2 rounded-lg ring-1 ring-stone-200" :class="bigProof ? 'w-full' : 'max-h-48'" />
+      </a>
+    </div>
+
     <p v-if="error" class="error-box">{{ error }}</p>
 
     <!-- Reason form for reject / cancel -->
     <form v-if="reasonFor" class="space-y-2 rounded-xl bg-stone-100 p-3" @submit.prevent="submitReason">
       <label class="label">
-        {{ reasonFor === 'reject' ? 'Reason for rejecting (sent to the player by SMS)' : 'Reason for cancelling' }}
+        {{ reasonFor === 'reject' ? 'Reason for rejecting (emailed to the player)' : 'Reason for cancelling' }}
       </label>
-      <input v-model="reason" class="input" placeholder="e.g. Court reserved for a private event" autofocus />
+      <input
+        v-model="reason"
+        class="input"
+        :placeholder="reasonFor === 'reject' ? 'e.g. Payment not found in our GCash' : 'e.g. Player asked to cancel'"
+        autofocus
+      />
       <div class="flex gap-2">
         <button type="button" class="btn-secondary flex-1" @click="reasonFor = null">Back</button>
         <button type="submit" class="btn-danger flex-1" :disabled="busy || reason.trim().length < 2">
@@ -119,7 +157,7 @@ function confirmNoShow() {
           <option value="MAYA">Maya</option>
         </select>
         <button class="btn-primary flex-1" :disabled="busy" @click="run(() => adminApi.markPaid(b.id, payMethod))">
-          Mark paid {{ peso(b.totalCentavos) }}
+          Balance paid {{ peso(balance) }}
         </button>
       </div>
 
@@ -129,7 +167,7 @@ function confirmNoShow() {
       </div>
 
       <button
-        v-if="['PENDING_APPROVAL', 'CONFIRMED'].includes(b.status)"
+        v-if="['AWAITING_PAYMENT', 'PENDING_APPROVAL', 'CONFIRMED'].includes(b.status)"
         class="btn-ghost w-full text-red-700"
         :disabled="busy"
         @click="reasonFor = 'cancel'"

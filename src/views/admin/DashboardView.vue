@@ -60,12 +60,11 @@ onMounted(load);
           <p class="text-xs font-medium text-stone-500">Collected</p>
           <p class="text-2xl font-bold text-brand-700">{{ peso(data.collections.totalCentavos) }}</p>
           <p class="text-[11px] text-stone-500">
-            Cash {{ peso(data.collections.byMethod.CASH) }} · GCash {{ peso(data.collections.byMethod.GCASH) }} · Maya
-            {{ peso(data.collections.byMethod.MAYA) }}
+            Online (QR) {{ peso(data.collections.onlineCentavos) }} · At venue {{ peso(data.collections.venueCentavos) }}
           </p>
         </div>
         <div class="card">
-          <p class="text-xs font-medium text-stone-500">Unpaid (confirmed)</p>
+          <p class="text-xs font-medium text-stone-500">Balance to collect</p>
           <p class="text-2xl font-bold">{{ data.unpaidCount }}</p>
         </div>
       </div>

@@ -34,6 +34,7 @@ function cell(court, hour) {
 }
 
 const colors = {
+  AWAITING_PAYMENT: 'bg-orange-50 text-orange-900 ring-orange-200',
   PENDING_APPROVAL: 'bg-amber-100 text-amber-900 ring-amber-300',
   CONFIRMED: 'bg-brand-100 text-brand-900 ring-brand-300',
   COMPLETED: 'bg-sky-100 text-sky-900 ring-sky-300',

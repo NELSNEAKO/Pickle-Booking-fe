@@ -5,6 +5,7 @@ import { STATUS_LABELS } from '@/utils/format';
 const props = defineProps({ status: { type: String, required: true } });
 
 const styles = {
+  AWAITING_PAYMENT: 'bg-orange-100 text-orange-800 ring-orange-200',
   PENDING_APPROVAL: 'bg-amber-100 text-amber-800 ring-amber-200',
   CONFIRMED: 'bg-brand-100 text-brand-800 ring-brand-200',
   COMPLETED: 'bg-sky-100 text-sky-800 ring-sky-200',
