@@ -5,6 +5,8 @@ import { bookingApi, publicApi } from '@/api';
 import { errorCode, errorMessage } from '@/api/http';
 import PinAuthFlow from '@/components/auth/PinAuthFlow.vue';
 import ProofUpload from '@/components/payment/ProofUpload.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
+import MissingHint from '@/components/ui/MissingHint.vue';
 import { useAuthStore } from '@/stores/auth';
 import { clearCheckout, readCheckout } from '@/utils/checkout';
 import { hourRangeLabel, longDate, peso } from '@/utils/format';
@@ -38,9 +40,22 @@ const countdown = computed(() => {
   const s = String(secondsLeft.value % 60).padStart(2, '0');
   return `${m}:${s}`;
 });
-const canSubmit = computed(
-  () => chosen.value && proof.value && amountCentavos.value >= 100 && amountCentavos.value <= (booking.value?.totalCentavos ?? 0),
-);
+// What's still needed before the booking can be submitted (shown under the disabled button).
+const paymentMissing = computed(() => {
+  const total = booking.value?.totalCentavos ?? 0;
+  return [
+    !chosen.value && 'choose which QR you paid with',
+    (amountCentavos.value < 100 || amountCentavos.value > total) && `the amount you paid (₱1 to ${peso(total)})`,
+    !proof.value && 'your payment screenshot',
+  ].filter(Boolean);
+});
+const canSubmit = computed(() => paymentMissing.value.length === 0);
+// Under 3 minutes left: warn so nobody loses the slot mid-payment.
+const timeLow = computed(() => secondsLeft.value > 0 && secondsLeft.value < 180);
+
+// Sign in · Summary · Pay
+const STEPS = ['Sign in', 'Summary', 'Pay'];
+const stepIndex = computed(() => ({ auth: 0, summary: 1, payment: 2 })[step.value] ?? -1);
 
 function afterSignIn() {
   emailDraft.value = auth.user?.email || '';
@@ -169,6 +184,20 @@ onBeforeUnmount(() => clearInterval(timer));
       <p class="text-lg font-bold">{{ peso(selection.totalCentavos) }}</p>
     </div>
 
+    <ol v-if="stepIndex >= 0" class="flex items-center gap-2 text-xs font-semibold" aria-label="Checkout steps">
+      <li v-for="(label, i) in STEPS" :key="label" class="flex flex-1 items-center gap-2" :aria-current="i === stepIndex ? 'step' : undefined">
+        <span
+          class="flex size-6 shrink-0 items-center justify-center rounded-full"
+          :class="i < stepIndex ? 'bg-brand-700 text-white' : i === stepIndex ? 'bg-brand-100 text-brand-800 ring-2 ring-brand-700' : 'bg-stone-200 text-stone-500'"
+        >
+          <AppIcon v-if="i < stepIndex" name="check" :size="13" />
+          <template v-else>{{ i + 1 }}</template>
+        </span>
+        <span :class="i === stepIndex ? 'text-stone-900' : 'text-stone-500'">{{ label }}</span>
+        <span v-if="i < STEPS.length - 1" class="h-px flex-1 bg-stone-300" aria-hidden="true"></span>
+      </li>
+    </ol>
+
     <div v-if="step === 'loading'" class="h-48 animate-pulse rounded-2xl bg-stone-200"></div>
 
     <div v-else-if="step === 'empty'" class="card space-y-3 text-center">
@@ -219,14 +248,27 @@ onBeforeUnmount(() => clearInterval(timer));
       <button class="btn-primary w-full" :disabled="busy || editingEmail" @click="continueToPayment">
         {{ busy ? 'Holding your slot…' : 'Continue to payment' }}
       </button>
+      <MissingHint :items="editingEmail ? ['save your email above'] : []" />
       <RouterLink to="/" class="btn-ghost w-full">Back to the schedule</RouterLink>
     </div>
 
     <!-- E. Payment -->
     <template v-else-if="step === 'payment'">
-      <div class="flex items-center justify-between rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-        <span>Slot held for you · <span class="font-mono">{{ booking.referenceNo }}</span></span>
-        <span class="font-mono text-base font-bold">{{ countdown }}</span>
+      <div
+        class="space-y-1 rounded-2xl px-4 py-3 text-sm ring-1 transition-colors"
+        :class="timeLow ? 'bg-red-50 text-red-800 ring-red-300' : 'bg-amber-50 text-amber-900 ring-amber-200'"
+        role="timer"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <span class="flex items-center gap-1.5">
+            <AppIcon name="clock" />
+            Slot held for you · <span class="font-mono">{{ booking.referenceNo }}</span>
+          </span>
+          <span class="font-mono text-base font-bold">{{ countdown }}</span>
+        </div>
+        <p v-if="timeLow" class="text-xs font-semibold" aria-live="assertive">
+          Less than 3 minutes left. Send your proof now so you don't lose this slot.
+        </p>
       </div>
 
       <div class="card space-y-4">
@@ -277,6 +319,7 @@ onBeforeUnmount(() => clearInterval(timer));
         <button type="submit" class="btn-primary w-full" :disabled="busy || !canSubmit">
           {{ busy ? 'Sending…' : 'Submit booking' }}
         </button>
+        <MissingHint :items="busy ? [] : paymentMissing" />
         <p class="text-center text-xs text-stone-500">The owner checks your payment, then confirms your booking by email.</p>
       </form>
     </template>

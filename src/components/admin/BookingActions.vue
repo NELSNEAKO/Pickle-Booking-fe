@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { adminApi } from '@/api';
 import { errorMessage } from '@/api/http';
 import StatusBadge from '@/components/StatusBadge.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { useAdminStore } from '@/stores/admin';
 import { bookingTimeRange, dateTime, formatPhone, longDate, peso } from '@/utils/format';
 
@@ -91,7 +92,9 @@ function confirmNoShow() {
         <template v-if="balance === 0">Nothing — fully paid online</template>
         <template v-else>
           {{ peso(balance) }}
-          <span v-if="b.paidAt" class="ml-1 text-xs font-semibold text-brand-700">✓ Paid ({{ b.paidMethod }}) {{ dateTime(b.paidAt) }}</span>
+          <span v-if="b.paidAt" class="ml-1 text-xs font-semibold text-brand-700">
+            <AppIcon name="check" :size="12" /> Paid ({{ b.paidMethod }}) {{ dateTime(b.paidAt) }}
+          </span>
           <span v-else-if="['CONFIRMED', 'COMPLETED'].includes(b.status)" class="ml-1 text-xs font-semibold text-amber-700">Unpaid</span>
         </template>
       </dd>

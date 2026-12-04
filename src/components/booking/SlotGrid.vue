@@ -22,12 +22,13 @@ function isSelected(court, hour) {
 function cellClass(court, slot) {
   if (isSelected(court, slot.hour)) return 'bg-brand-700 text-white ring-2 ring-brand-800 font-semibold';
   switch (slot.status) {
+    // Open cells stay quiet so Booked and Selected stand out; they light up on hover/tap.
     case 'available':
-      return 'bg-white text-brand-800 ring-1 ring-brand-200 hover:bg-brand-50 active:bg-brand-100';
+      return 'bg-white text-stone-500 ring-1 ring-stone-200 hover:bg-brand-50 hover:text-brand-800 hover:ring-brand-300 active:bg-brand-100';
     case 'booked':
-      return 'bg-stone-200 text-stone-500 cursor-not-allowed';
+      return 'bg-stone-300 text-stone-700 font-medium cursor-not-allowed';
     case 'blocked':
-      return 'bg-stone-100 text-stone-400 cursor-not-allowed [background-image:repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,.04)_6px,rgba(0,0,0,.04)_12px)]';
+      return 'bg-stone-100 text-stone-600 cursor-not-allowed [background-image:repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,.05)_6px,rgba(0,0,0,.05)_12px)]';
     default:
       return 'bg-stone-50 text-stone-300 cursor-not-allowed';
   }

@@ -6,6 +6,7 @@ import { errorMessage } from '@/api/http';
 import ContactOwner from '@/components/ContactOwner.vue';
 import ReferenceQr from '@/components/ReferenceQr.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { useInfoStore } from '@/stores/info';
 import { bookingTimeRange, dateTime, longDate, peso } from '@/utils/format';
 
@@ -105,10 +106,12 @@ onBeforeUnmount(() => clearInterval(poll));
           <div class="flex justify-between gap-3">
             <dt class="text-stone-500">Balance at the venue</dt>
             <dd class="text-base font-bold">
-              <template v-if="booking.balanceCentavos === 0">Fully paid ✓</template>
+              <template v-if="booking.balanceCentavos === 0">
+                <span class="text-brand-700"><AppIcon name="check" :size="14" /> Fully paid</span>
+              </template>
               <template v-else>
                 {{ peso(booking.balanceCentavos) }}
-                <span v-if="booking.paidAt" class="text-xs font-semibold text-brand-700">✓ paid</span>
+                <span v-if="booking.paidAt" class="text-xs font-semibold text-brand-700"><AppIcon name="check" :size="12" /> paid</span>
               </template>
             </dd>
           </div>

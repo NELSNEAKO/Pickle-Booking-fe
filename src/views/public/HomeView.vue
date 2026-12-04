@@ -131,9 +131,9 @@ onMounted(async () => {
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
       <p class="font-semibold">{{ longDate(date) }}</p>
       <div class="flex items-center gap-3 text-xs text-stone-500">
-        <span class="flex items-center gap-1"><span class="size-3 rounded bg-white ring-1 ring-brand-200"></span>Open</span>
+        <span class="flex items-center gap-1"><span class="size-3 rounded bg-white ring-1 ring-stone-300"></span>Open</span>
         <span class="flex items-center gap-1"><span class="size-3 rounded bg-brand-700"></span>Selected</span>
-        <span class="flex items-center gap-1"><span class="size-3 rounded bg-stone-200"></span>Booked</span>
+        <span class="flex items-center gap-1"><span class="size-3 rounded bg-stone-300"></span>Booked</span>
       </div>
     </div>
 

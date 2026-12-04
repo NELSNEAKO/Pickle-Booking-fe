@@ -4,6 +4,7 @@ import { adminApi } from '@/api';
 import { errorMessage } from '@/api/http';
 import AppModal from '@/components/AppModal.vue';
 import BookingActions from '@/components/admin/BookingActions.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { addDays, hourLabel, longDate, manilaDateOf, manilaHourOf, manilaToday } from '@/utils/format';
 
 const date = ref(manilaToday());
@@ -67,9 +68,9 @@ onMounted(load);
         <p class="text-sm text-stone-600">{{ longDate(date) }}</p>
       </div>
       <div class="flex items-center gap-2">
-        <button class="btn-secondary btn-sm" @click="date = addDays(date, -1)">←</button>
+        <button class="btn-secondary btn-sm" aria-label="Previous day" @click="date = addDays(date, -1)"><AppIcon name="chevron-left" /></button>
         <input v-model="date" type="date" class="input w-auto" />
-        <button class="btn-secondary btn-sm" @click="date = addDays(date, 1)">→</button>
+        <button class="btn-secondary btn-sm" aria-label="Next day" @click="date = addDays(date, 1)"><AppIcon name="chevron-right" /></button>
       </div>
     </div>
 
@@ -106,9 +107,12 @@ onMounted(load);
                   >
                     <template v-if="x.first">
                       <span class="block truncate font-semibold">{{ x.booking.user.name || x.booking.user.phone }}</span>
-                      <span class="block font-mono opacity-75">{{ x.booking.referenceNo }}{{ x.booking.paidAt ? ' ✓' : '' }}</span>
+                      <span class="block font-mono opacity-75">
+                        {{ x.booking.referenceNo }}
+                        <AppIcon v-if="x.booking.paidAt || x.booking.balanceCentavos === 0" name="check" :size="11" label="Paid" />
+                      </span>
                     </template>
-                    <span v-else class="opacity-50">↑</span>
+                    <AppIcon v-else name="arrow-up" :size="12" class="opacity-40" label="Same booking" />
                   </button>
                   <div v-else-if="x?.block" class="flex h-full items-center rounded-lg bg-stone-200 px-2 text-stone-600" :title="x.block.reason">
                     <span class="truncate">{{ x.block.reason }}</span>

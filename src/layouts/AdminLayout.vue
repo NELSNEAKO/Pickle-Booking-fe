@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { site } from '@/config/site';
 import { useAdminStore } from '@/stores/admin';
 import { useAuthStore } from '@/stores/auth';
@@ -64,7 +65,9 @@ onBeforeUnmount(() => admin.stopPolling());
         </RouterLink>
       </nav>
       <div class="mt-auto hidden space-y-1 px-3 pb-4 text-sm lg:block">
-        <RouterLink to="/" class="block rounded-lg px-3 py-2 text-stone-400 hover:bg-stone-800">← Booking site</RouterLink>
+        <RouterLink to="/" class="flex items-center gap-2 rounded-lg px-3 py-2 text-stone-400 hover:bg-stone-800">
+          <AppIcon name="arrow-left" /> Booking site
+        </RouterLink>
         <button class="block w-full rounded-lg px-3 py-2 text-left text-stone-400 hover:bg-stone-800" @click="signOut">
           Sign out
         </button>

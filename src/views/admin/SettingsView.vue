@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue';
 import { adminApi } from '@/api';
 import { errorMessage } from '@/api/http';
 import PaymentMethodsManager from '@/components/admin/PaymentMethodsManager.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { useInfoStore } from '@/stores/info';
 
 const infoStore = useInfoStore();
@@ -124,7 +125,7 @@ async function save() {
 
       <div class="flex items-center gap-3">
         <button class="btn-primary" :disabled="busy">{{ busy ? 'Saving…' : 'Save settings' }}</button>
-        <span v-if="saved" class="text-sm font-medium text-brand-700">Saved ✓</span>
+        <span v-if="saved" class="text-sm font-medium text-brand-700"><AppIcon name="check" :size="14" /> Saved</span>
       </div>
     </form>
 

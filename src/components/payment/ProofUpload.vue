@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { compressImage, dataUrlBytes } from '@/utils/image';
 
 // Picks a screenshot/photo, shrinks it in the browser and exposes it as a data URL.
@@ -42,7 +43,7 @@ async function onPick(e) {
       :disabled="busy"
       @click="fileInput?.click()"
     >
-      <span class="text-2xl" aria-hidden="true">📷</span>
+      <AppIcon name="camera" :size="28" class="text-stone-500" />
       <span class="font-semibold text-stone-800">{{ busy ? 'Preparing image…' : 'Upload screenshot' }}</span>
       <span class="text-xs">From your GCash / Maya / bank app</span>
     </button>

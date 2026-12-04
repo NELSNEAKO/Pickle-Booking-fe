@@ -1,5 +1,6 @@
 <script setup>
 import StatusBadge from '@/components/StatusBadge.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { bookingTimeRange, longDate, peso } from '@/utils/format';
 
 defineProps({
@@ -27,7 +28,9 @@ defineEmits(['open']);
     <div class="shrink-0 space-y-1 text-right">
       <StatusBadge :status="booking.status" />
       <p class="text-xs" :class="booking.paidAt || booking.balanceCentavos === 0 ? 'font-semibold text-brand-700' : 'text-stone-500'">
-        <template v-if="booking.balanceCentavos === 0 || booking.paidAt">{{ peso(booking.totalCentavos) }} ✓</template>
+        <template v-if="booking.balanceCentavos === 0 || booking.paidAt">
+          {{ peso(booking.totalCentavos) }} <AppIcon name="check" :size="12" label="Paid" />
+        </template>
         <template v-else-if="booking.paidOnlineCentavos">{{ peso(booking.balanceCentavos) }} due</template>
         <template v-else>{{ peso(booking.totalCentavos) }}</template>
       </p>

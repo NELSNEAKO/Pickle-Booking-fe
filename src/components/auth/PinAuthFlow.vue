@@ -1,7 +1,8 @@
 <script setup>
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { errorCode, errorMessage } from '@/api/http';
 import PinInput from '@/components/auth/PinInput.vue';
+import MissingHint from '@/components/ui/MissingHint.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useInfoStore } from '@/stores/info';
 import { phoneLooksValid, pinProblem } from '@/utils/pin';
@@ -31,6 +32,21 @@ const error = ref('');
 const notice = ref('');
 const lastCode = ref('');
 const confirmInput = ref(null);
+
+// What's still missing before the button can be used (shown under the disabled button).
+const signInMissing = computed(() => [
+  !phoneLooksValid(phone.value) && 'a valid mobile number',
+  pin.value.length !== 6 && 'your 6-digit PIN',
+].filter(Boolean));
+const registerMissing = computed(() => [
+  !phoneLooksValid(phone.value) && 'a valid mobile number',
+  pin.value.length !== 6 && 'a 6-digit PIN',
+  pin2.value.length !== 6 && 'the PIN again',
+  !firstName.value.trim() && 'first name',
+  !lastName.value.trim() && 'last name',
+  !email.value.includes('@') && 'email',
+  !consent.value && 'agree to the privacy notice',
+].filter(Boolean));
 
 function fail(err) {
   error.value = errorMessage(err);
@@ -105,9 +121,10 @@ async function submitRegister() {
         Forgot PIN?
       </RouterLink>
     </p>
-    <button type="submit" class="btn-primary w-full" :disabled="busy || !phoneLooksValid(phone) || pin.length !== 6">
+    <button type="submit" class="btn-primary w-full" :disabled="busy || signInMissing.length > 0">
       {{ busy ? 'Checking…' : 'Sign in' }}
     </button>
+    <MissingHint :items="signInMissing" />
     <div class="flex items-center justify-between text-sm">
       <RouterLink to="/forgot-pin" class="font-semibold text-brand-700 underline">Forgot PIN?</RouterLink>
       <button type="button" class="font-semibold text-brand-700 underline" @click="switchToRegister(false)">Create an account</button>
@@ -157,10 +174,11 @@ async function submitRegister() {
     <button
       type="submit"
       class="btn-primary w-full"
-      :disabled="busy || !phoneLooksValid(phone) || pin.length !== 6 || pin2.length !== 6 || !firstName.trim() || !lastName.trim() || !email.includes('@') || !consent"
+      :disabled="busy || registerMissing.length > 0"
     >
       {{ busy ? 'Creating account…' : 'Create account' }}
     </button>
+    <MissingHint :items="registerMissing" />
     <p class="text-center text-sm text-stone-600">
       Already have an account?
       <button type="button" class="font-semibold text-brand-700 underline" @click="switchToSignIn">Sign in</button>

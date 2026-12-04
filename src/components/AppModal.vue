@@ -1,5 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted } from 'vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 
 defineProps({ title: { type: String, default: '' } });
 const emit = defineEmits(['close']);
@@ -22,7 +23,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
         <div class="mb-4 flex items-start justify-between gap-3">
           <h2 class="text-lg font-bold">{{ title }}</h2>
           <button class="-mr-2 -mt-1 rounded-lg p-2 text-stone-500 hover:bg-stone-100" aria-label="Close" @click="emit('close')">
-            ✕
+            <AppIcon name="x" :size="18" />
           </button>
         </div>
         <slot />

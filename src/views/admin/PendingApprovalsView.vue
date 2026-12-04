@@ -4,6 +4,7 @@ import { adminApi } from '@/api';
 import { errorMessage } from '@/api/http';
 import AppModal from '@/components/AppModal.vue';
 import BookingActions from '@/components/admin/BookingActions.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { useAdminStore } from '@/stores/admin';
 import { bookingTimeRange, dateTime, formatPhone, longDate, peso } from '@/utils/format';
 
@@ -82,7 +83,11 @@ onMounted(load);
     <p v-if="error" class="error-box">{{ error }}</p>
 
     <div v-if="loading && !bookings.length" class="h-24 animate-pulse rounded-2xl bg-stone-200"></div>
-    <div v-else-if="!bookings.length" class="card py-10 text-center text-stone-500">All caught up — no bookings waiting. 🎉</div>
+    <div v-else-if="!bookings.length" class="card flex flex-col items-center gap-2 py-10 text-center text-stone-500">
+      <AppIcon name="check-circle" :size="28" class="text-brand-600" />
+      <p class="font-semibold text-stone-700">All caught up</p>
+      <p class="text-sm">No bookings are waiting for approval. New ones appear here with their payment proof.</p>
+    </div>
 
     <template v-else>
       <label class="flex items-center gap-2 px-1 text-sm text-stone-600">
