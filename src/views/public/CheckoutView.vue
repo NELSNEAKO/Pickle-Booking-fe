@@ -178,7 +178,8 @@ onBeforeUnmount(() => clearInterval(timer));
     </div>
 
     <!-- A–C. Sign in or create account -->
-    <div v-else-if="step === 'auth'" class="card">
+    <div v-else-if="step === 'auth'" class="card space-y-4">
+      <h2 class="text-lg font-bold">Sign in to book</h2>
       <PinAuthFlow @done="afterSignIn" />
     </div>
 

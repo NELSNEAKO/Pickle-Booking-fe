@@ -3,14 +3,18 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { publicApi } from '@/api';
 import { errorMessage } from '@/api/http';
+import AppModal from '@/components/AppModal.vue';
+import PinAuthFlow from '@/components/auth/PinAuthFlow.vue';
 import DateStrip from '@/components/booking/DateStrip.vue';
 import SlotGrid from '@/components/booking/SlotGrid.vue';
 import { site } from '@/config/site';
+import { useAuthStore } from '@/stores/auth';
 import { useInfoStore } from '@/stores/info';
 import { saveCheckout } from '@/utils/checkout';
 import { addDays, hourRangeLabel, longDate, manilaToday, peso } from '@/utils/format';
 
 const router = useRouter();
+const auth = useAuthStore();
 const infoStore = useInfoStore();
 
 const date = ref(manilaToday());
@@ -19,6 +23,7 @@ const loading = ref(false);
 const loadError = ref('');
 const selection = ref(null);
 const notice = ref('');
+const authOpen = ref(false);
 
 const maxHours = computed(() => grid.value?.maxHoursPerBooking ?? infoStore.info.maxHoursPerBooking);
 const selectedCourt = computed(() => grid.value?.courts.find((c) => c.id === selection.value?.courtId));
@@ -76,9 +81,23 @@ function onTap(court, slot) {
   else selection.value = single;
 }
 
-// Hand the selection to the checkout page (sign in / sign up → summary → payment).
+// Signed-out players sign in (or create an account) in a pop-up first, then go to checkout.
 function reserve() {
   if (!selection.value || !selectedCourt.value) return;
+  if (!auth.isLoggedIn) {
+    authOpen.value = true;
+    return;
+  }
+  goToCheckout();
+}
+
+function onSignedIn() {
+  authOpen.value = false;
+  goToCheckout();
+}
+
+// Hand the selection to the checkout page (summary → payment).
+function goToCheckout() {
   saveCheckout({
     date: date.value,
     courtId: selection.value.courtId,
@@ -155,5 +174,14 @@ onMounted(async () => {
         <button class="btn-primary shrink-0 px-6" @click="reserve">Reserve</button>
       </div>
     </div>
+
+    <AppModal v-if="authOpen" title="Sign in to book" @close="authOpen = false">
+      <PinAuthFlow
+        intro="Sign in with your mobile number and PIN. New here? We'll help you create an account in one step."
+        show-cancel
+        @done="onSignedIn"
+        @cancel="authOpen = false"
+      />
+    </AppModal>
   </div>
 </template>
