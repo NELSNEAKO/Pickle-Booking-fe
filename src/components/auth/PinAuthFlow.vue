@@ -166,7 +166,8 @@ function startOver() {
       <input v-model="consent" type="checkbox" class="mt-0.5 size-4 accent-brand-700" />
       <span>
         I agree to the
-        <button type="button" class="font-semibold text-brand-700 underline" @click="showPrivacy = !showPrivacy">privacy notice</button>.
+        <button type="button" class="font-semibold text-brand-700 underline" @click="showPrivacy = !showPrivacy">privacy notice</button>
+        (<a href="/privacy" target="_blank" rel="noopener" class="underline">full policy</a>).
       </span>
     </label>
     <div v-if="showPrivacy" class="rounded-xl bg-stone-100 p-3 text-xs leading-relaxed text-stone-700">

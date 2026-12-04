@@ -11,6 +11,7 @@ const routes = [
       { path: '', name: 'home', component: () => import('@/views/public/HomeView.vue') },
       { path: 'login', name: 'login', component: () => import('@/views/public/LoginView.vue') },
       { path: 'checkout', name: 'checkout', component: () => import('@/views/public/CheckoutView.vue') },
+      { path: 'privacy', name: 'privacy', component: () => import('@/views/public/PrivacyView.vue') },
       { path: 'forgot-pin', name: 'forgot-pin', component: () => import('@/views/public/ForgotPinView.vue') },
       { path: 'reset-pin', name: 'reset-pin', component: () => import('@/views/public/ResetPinView.vue') },
       {

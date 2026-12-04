@@ -52,6 +52,7 @@ async function signOut() {
         <p v-if="infoStore.info.contactPhone">
           Contact: <a :href="`tel:${infoStore.info.contactPhone}`" class="underline">{{ infoStore.info.contactPhone }}</a>
         </p>
+        <p><RouterLink to="/privacy" class="underline">Privacy Policy</RouterLink></p>
       </div>
     </footer>
   </div>
