@@ -4,6 +4,7 @@ import { bookingApi } from '@/api';
 import { errorMessage } from '@/api/http';
 import ContactOwner from '@/components/ContactOwner.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
+import { site } from '@/config/site';
 import { bookingTimeRange, longDate, peso } from '@/utils/format';
 
 const bookings = ref([]);
@@ -41,7 +42,7 @@ onMounted(async () => {
       <section class="space-y-2">
         <h2 class="text-sm font-semibold uppercase tracking-wide text-stone-500">Upcoming</h2>
         <div v-if="!upcoming.length" class="card text-center text-sm text-stone-600">
-          No upcoming bookings. <RouterLink to="/" class="font-semibold text-brand-700 underline">Book a court</RouterLink>
+          No upcoming bookings. <RouterLink to="/" class="font-semibold text-brand-700 underline">{{ site.headline }}</RouterLink>
         </div>
         <RouterLink
           v-for="b in upcoming"

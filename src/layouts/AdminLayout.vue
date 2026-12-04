@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { site } from '@/config/site';
 import { useAdminStore } from '@/stores/admin';
 import { useAuthStore } from '@/stores/auth';
 import { useInfoStore } from '@/stores/info';
@@ -37,7 +38,7 @@ onBeforeUnmount(() => admin.stopPolling());
     <aside class="sticky top-0 z-20 border-b border-stone-800 bg-stone-900 text-stone-100 lg:h-dvh lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
       <div class="flex items-center justify-between gap-2 px-4 py-3 lg:block lg:py-5">
         <RouterLink to="/admin" class="flex min-w-0 items-center gap-2 font-bold">
-          <img src="/favicon.svg" alt="" class="size-7 shrink-0" />
+          <img :src="site.logo" alt="" class="size-7 shrink-0" />
           <span class="truncate">{{ infoStore.info.facilityName }}</span>
         </RouterLink>
         <p class="hidden text-xs text-stone-400 lg:mt-1 lg:block">Admin · {{ auth.user?.name }}</p>

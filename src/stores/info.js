@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { publicApi } from '@/api';
+import { site } from '@/config/site';
 
 // Facility info and public booking rules (name, contact, limits).
 export const useInfoStore = defineStore('info', () => {
   const info = ref({
-    facilityName: 'Pickleball Courts',
+    facilityName: site.appName,
     address: '',
     contactPhone: '',
     messengerUrl: '',
@@ -16,8 +17,9 @@ export const useInfoStore = defineStore('info', () => {
 
   async function load() {
     try {
-      info.value = await publicApi.info();
-      document.title = `Book a court · ${info.value.facilityName}`;
+      const loaded = await publicApi.info();
+      info.value = { ...loaded, facilityName: loaded.facilityName || site.appName };
+      document.title = `${site.headline} · ${info.value.facilityName}`;
     } catch {
       /* keep defaults */
     }

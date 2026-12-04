@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router';
+import { site } from '@/config/site';
 import { useAuthStore } from '@/stores/auth';
 import { useInfoStore } from '@/stores/info';
 
@@ -18,7 +19,7 @@ async function signOut() {
     <header class="sticky top-0 z-20 border-b border-brand-800 bg-brand-700 text-white">
       <div class="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
         <RouterLink to="/" class="flex min-w-0 items-center gap-2 font-bold">
-          <img src="/favicon.svg" alt="" class="size-7 shrink-0" />
+          <img :src="site.logo" alt="" class="size-7 shrink-0" />
           <span class="truncate">{{ infoStore.info.facilityName }}</span>
         </RouterLink>
         <nav class="flex shrink-0 items-center gap-1 text-sm font-medium">
@@ -29,7 +30,7 @@ async function signOut() {
           <button v-if="auth.isLoggedIn" class="rounded-lg px-2.5 py-1.5 hover:bg-brand-800" @click="signOut">
             Sign out
           </button>
-          <RouterLink v-else to="/login" class="rounded-lg bg-ball px-3 py-1.5 font-semibold text-brand-800">
+          <RouterLink v-else to="/login" class="rounded-lg bg-highlight px-3 py-1.5 font-semibold text-brand-800">
             Sign in
           </RouterLink>
         </nav>

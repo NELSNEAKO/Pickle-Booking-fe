@@ -6,6 +6,7 @@ import { errorCode, errorMessage } from '@/api/http';
 import AppModal from '@/components/AppModal.vue';
 import DateStrip from '@/components/booking/DateStrip.vue';
 import SlotGrid from '@/components/booking/SlotGrid.vue';
+import { site } from '@/config/site';
 import { useAuthStore } from '@/stores/auth';
 import { useInfoStore } from '@/stores/info';
 import { addDays, hourRangeLabel, longDate, manilaToday, peso } from '@/utils/format';
@@ -146,10 +147,8 @@ onMounted(async () => {
 <template>
   <div class="space-y-4 pb-28">
     <section>
-      <h1 class="text-2xl font-bold tracking-tight">Book a court</h1>
-      <p class="text-sm text-stone-600">
-        Pick a day, then tap the hours you want. Pay at the venue.
-      </p>
+      <h1 class="text-2xl font-bold tracking-tight">{{ site.headline }}</h1>
+      <p class="text-sm text-stone-600">{{ site.tagline }}</p>
     </section>
 
     <DateStrip v-model="date" :days="infoStore.info.bookingWindowDays" />

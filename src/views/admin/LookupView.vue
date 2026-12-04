@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { adminApi } from '@/api';
 import { errorMessage } from '@/api/http';
 import BookingActions from '@/components/admin/BookingActions.vue';
+import { site } from '@/config/site';
 
 const ref_ = ref('');
 const booking = ref(null);
@@ -46,7 +47,7 @@ function next() {
         ref="input"
         v-model="ref_"
         class="input font-mono text-lg uppercase tracking-widest"
-        placeholder="PB-7K3Q2"
+        :placeholder="site.referenceExample"
         autocomplete="off"
         autocapitalize="characters"
         autofocus
