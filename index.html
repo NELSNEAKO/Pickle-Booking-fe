@@ -12,8 +12,80 @@
       rel="stylesheet"
     />
     <title>Court Booking</title>
+    <!--
+      Splash loader: plain HTML/CSS so it shows the moment the page opens, before the app's code
+      has downloaded. The app removes it once the server answers (src/utils/splash.js).
+    -->
+    <style>
+      #splash {
+        position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 18px; padding: 24px; background: #0e5a43; color: #fff; text-align: center;
+        font-family: 'Barlow', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        transition: opacity .35s ease, visibility .35s ease;
+      }
+      #splash.splash-hide { opacity: 0; visibility: hidden; }
+      .splash-stage { position: relative; width: 150px; height: 130px; }
+      .splash-ball { position: absolute; left: 50%; top: 0; width: 56px; height: 56px; margin-left: -28px;
+        animation: splash-bounce .9s cubic-bezier(.5, 0, .5, 1) infinite alternate; }
+      .splash-ball svg { width: 100%; height: 100%; animation: splash-spin 1.8s linear infinite; }
+      .splash-shadow { position: absolute; left: 50%; bottom: 10px; width: 52px; height: 8px; margin-left: -26px; border-radius: 50%;
+        background: rgba(0, 0, 0, .28); animation: splash-shadow .9s cubic-bezier(.5, 0, .5, 1) infinite alternate; }
+      .splash-line { position: absolute; left: 0; right: 0; bottom: 13px; border-top: 2px solid rgba(255, 255, 255, .55); }
+      @keyframes splash-bounce { from { transform: translateY(0); } to { transform: translateY(58px); } }
+      @keyframes splash-spin { to { transform: rotate(360deg); } }
+      @keyframes splash-shadow { from { transform: scale(.45); opacity: .35; } to { transform: scale(1); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-ball, .splash-ball svg, .splash-shadow { animation: none; }
+        .splash-ball { transform: translateY(58px); }
+      }
+      .splash-title { font-family: 'Barlow Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif; font-weight: 700;
+        font-size: 26px; letter-spacing: .04em; text-transform: uppercase; line-height: 1; }
+      .splash-note { max-width: 300px; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .82); }
+      .splash-btn { margin-top: 4px; border: 0; border-radius: 10px; padding: 11px 22px; background: #d8f24a; color: #14211c;
+        font: 600 15px 'Barlow', ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+      .splash-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+      [hidden] { display: none !important; }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-live="polite">
+      <div class="splash-stage" aria-hidden="true">
+        <div class="splash-line"></div>
+        <div class="splash-shadow"></div>
+        <div class="splash-ball">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="30" fill="#d8f24a" />
+            <circle cx="32" cy="32" r="30" fill="none" stroke="#14211c" stroke-opacity=".18" stroke-width="2" />
+            <g fill="#0e5a43">
+              <circle cx="21" cy="20" r="4" /><circle cx="43" cy="20" r="4" /><circle cx="32" cy="32" r="4" />
+              <circle cx="21" cy="44" r="4" /><circle cx="43" cy="44" r="4" />
+              <circle cx="32" cy="12.5" r="3" /><circle cx="32" cy="51.5" r="3" /><circle cx="12.5" cy="32" r="3" /><circle cx="51.5" cy="32" r="3" />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <p class="splash-title" id="splash-title">Loading courts…</p>
+      <p class="splash-note" id="splash-slow" hidden>Warming up the court schedule… this can take up to a minute on the first visit.</p>
+      <div id="splash-fail" hidden>
+        <p class="splash-note">Couldn't load the schedule. Check your connection and try again.</p>
+        <button type="button" class="splash-btn" onclick="location.reload()">Try again</button>
+      </div>
+    </div>
+    <script>
+      // Slow-start hint after 4 s; give up after 65 s if the app never takes over (e.g. its code failed to load).
+      window.__splashTimers = [
+        setTimeout(function () { var s = document.getElementById('splash-slow'); if (s) s.hidden = false; }, 4000),
+        setTimeout(function () { window.__showSplashError && window.__showSplashError(); }, 65000),
+      ];
+      window.__showSplashError = function () {
+        var t = document.getElementById('splash-title'), s = document.getElementById('splash-slow'), f = document.getElementById('splash-fail');
+        if (!f) return;
+        if (t) t.textContent = 'Something went wrong';
+        if (s) s.hidden = true;
+        f.hidden = false;
+        document.querySelectorAll('.splash-ball, .splash-ball svg, .splash-shadow').forEach(function (el) { el.style.animationPlayState = 'paused'; });
+      };
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

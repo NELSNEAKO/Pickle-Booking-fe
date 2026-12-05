@@ -15,13 +15,15 @@ export const useInfoStore = defineStore('info', () => {
     maxActiveBookings: 2,
   });
 
+  // Returns true when the server answered (used by the splash loader).
   async function load() {
     try {
       const loaded = await publicApi.info();
       info.value = { ...loaded, facilityName: loaded.facilityName || site.appName };
       document.title = `${site.headline} · ${info.value.facilityName}`;
+      return true;
     } catch {
-      /* keep defaults */
+      return false; // keep defaults
     }
   }
 
